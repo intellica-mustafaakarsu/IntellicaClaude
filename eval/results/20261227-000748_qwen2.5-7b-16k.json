@@ -1,0 +1,341 @@
+{
+ "model": "qwen2.5:7b-16k",
+ "saglayici": "openai",
+ "tarih": "2026-12-27 00:07",
+ "tam_set": true,
+ "adim_siniri": 8,
+ "vakalar": [
+  {
+   "vaka": "eksik_kolon",
+   "satir": true,
+   "kategori": true,
+   "retry": true,
+   "kok_neden": true,
+   "puan": 100,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 250.2,
+   "input_tokens": 10869,
+   "output_tokens": 673,
+   "arac_cagrisi": 2,
+   "teshis": {
+    "category": "kod_hatasi",
+    "severity": "yüksek",
+    "summary": "SQL sorgusu içinde kullanılan sütun ismi hatalı ve tablo içinde bu isimde bir sütun bulunmamaktadır.",
+    "root_cause": "SQL sorgusu içinde kullanılan `cost_center_cd` sütun ismi `cost_center_code` sütununa doğru değil. Bu sorun veritabanındaki tablo modelinde `cost_center_code` olarak değiştirilmiş olabilir.",
+    "evidence": [
+     "            ON e.cost_center = s.cost_center_cd AND e.invoice_date = s.invoice_date",
+     "psycopg2.errors.UndefinedColumn: column s.cost_center_cd does not exist",
+     "LINE 6:               ON e.cost_center = s.cost_center_cd AND e.invo...",
+     "                                         ^",
+     "HINT:  Perhaps you meant to reference the column \"s.cost_center_code\"."
+    ],
+    "suggested_fix": [
+     "stg.invoices tablosundaki cost_center_cd sütun ismini cost_center_code olarak değiştirelim.",
+     "SQL sorgusunda cost_center_cd ifadesini cost_center_code ile güncelleyelim.",
+     "SQL sorgusu: INSERT INTO dwh.fact_expense (invoice_id, cost_center_id, invoice_date, amount, budget_amount) SELECT s.invoice_id, s.cost_center_id, s.invoice_date, s.amount, e.budget_amount FROM stg.invoices s LEFT JOIN ods.budget_daily e ON e.cost_center = s.cost_center_code AND e.invoice_date = s.invoice_date WHERE s.invoice_date = '{{ ds }}';"
+    ],
+    "retry_recommended": false,
+    "confidence": 0.95
+   },
+   "hata": null
+  },
+  {
+   "vaka": "duplicate_key",
+   "satir": true,
+   "kategori": false,
+   "retry": true,
+   "kok_neden": true,
+   "puan": 75,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 423.9,
+   "input_tokens": 9370,
+   "output_tokens": 1353,
+   "arac_cagrisi": 1,
+   "teshis": {
+    "category": "kod_hatasi",
+    "severity": "yüksek",
+    "summary": "invoice_id çakışması var ve invoices tablosunda benzersiz bir invoice_id daha önce eklenmiş.",
+    "root_cause": "invoice_id çakışması, invoices tablosunda benzersiz bir invoice_id daha önce eklenmiş.",
+    "evidence": [
+     "INSERT INTO ods.invoices (invoice_id, vendor_id, invoice_date, status_code, description, source_updated_at) SELECT invoice_id, vendor_id, invoice_date, status_code, description, updated_at FROM stg.invoices WHERE updated_at >= '2026-12-12' AND updated_at < '2026-12-13'",
+     "duplicate key value violates unique constraint \"invoices_pkey\"",
+     "Key (invoice_id)=(48213) already exists."
+    ],
+    "suggested_fix": [
+     "SELECT * FROM ods.invoices WHERE invoice_id = 48213; -- Kontrol sorgusu",
+     "Eğer gerekli düzenlemeler yapmadan önce, önce bu sorguyu çalıştırın.",
+     "Bu sorguyu çalıştırdıktan sonra, gerekli düzeltmeleri yapın veya stg.invoices'daki veriyi kontrol edin."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.95
+   },
+   "hata": null
+  },
+  {
+   "vaka": "trino_baglanti",
+   "satir": true,
+   "kategori": true,
+   "retry": false,
+   "kok_neden": true,
+   "puan": 75,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 417.4,
+   "input_tokens": 22804,
+   "output_tokens": 990,
+   "arac_cagrisi": 4,
+   "teshis": {
+    "category": "kaynak_sistem",
+    "severity": "yuksek",
+    "summary": "Trino DWH sunucusuyla bağlantı reddedildi. Son 24 saatte benzer hata tekrarlamadı.",
+    "root_cause": "Trino DWH sunucusunun geçici bir durum veya ağ sorunu olabilir.",
+    "evidence": [
+     "2026-12-13, 03:06:30 UTC] {connectionpool.py:824} WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3a2c1e5d50>: Failed to establish a new connection: [Errno 111] Connection refused')': /v1/statement",
+     "2026-12-13, 03:06:36 UTC] {taskinstance.py:3313} ERROR - Task failed with exception",
+     "requests.exceptions.ConnectionError: HTTPConnectionPool(host='trino-coordinator', port=8080): Max retries exceeded with url: /v1/statement (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3a2c1e7b90>: Failed to establish a new connection: [Errno 111] Connection refused'))"
+    ],
+    "suggested_fix": [
+     "Sunucunun durumunu kontrol edin ve hemen başlangıç yapmasını sağlayın.",
+     "Ağ sorunlarını dikeyli olarak kontrol edin. Belirli bir ağ kapasitesini yasalayabilir veya sunucunun erişilebilir olup olmadığını kontrol edebilirsiniz.",
+     "Sunucu yapılandırmasını kontrol edin ve gerekli düzeltmeleri yapın. Bağlantı sorunları genellikle sunucunun durumuna veya yapılandırmasına bağlıdır."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.8
+   },
+   "hata": null
+  },
+  {
+   "vaka": "bellek",
+   "satir": true,
+   "kategori": false,
+   "retry": true,
+   "kok_neden": true,
+   "puan": 75,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 741.4,
+   "input_tokens": 22915,
+   "output_tokens": 610,
+   "arac_cagrisi": 4,
+   "teshis": {
+    "category": "kod_hatasi",
+    "severity": "yüksek",
+    "summary": "calc_headcount görevi kod hatası ve SIGKILL ile kapanan işlem nedeniyle başarısız oldu.",
+    "root_cause": "Python operatörü tarafından kullanılan pandas DataFrameGroupBy metodunun gruba uygulandığı bir uyarıyı ve SIGKILL ile kapanan işlemi buldu.",
+    "evidence": [
+     "DeprecationWarning: DataFrameGroupBy.apply operated on the grouping columns.",
+     "Task exited with return code Negsignal.SIGKILL"
+    ],
+    "suggested_fix": [
+     "Kod içindeki DataFrameGroupBy metodunun uygulanmasının uygun olup olmadığını kontrol etmek için dökümantasyona bakılmalıdır.",
+     "SIGKILL ile işlem kapanan durumu kontrol etmek için hata ayıklama araçları kullanılarak sorunun reason ve hata ayıklanması için gereken komutlar getirilebilir."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.85
+   },
+   "hata": null
+  },
+  {
+   "vaka": "yetki",
+   "satir": true,
+   "kategori": false,
+   "retry": true,
+   "kok_neden": true,
+   "puan": 75,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 120.5,
+   "input_tokens": 15820,
+   "output_tokens": 315,
+   "arac_cagrisi": 4,
+   "teshis": {
+    "category": "kaynak_sistem",
+    "severity": "yüksek",
+    "summary": "load_payroll taskı, payroll_v2 tablosuna yazma yetkisi olmayan bir kullanıcı tarafından çalıştırılıyor ve bu nedenle bir izin reddisi hatası ile başarısız oldu.",
+    "root_cause": "payroll_v2 tablosuna yazma yetkisi olmayan bir kullanıcı tarafından load_payroll taskı çalıştırılıyor.",
+    "evidence": [
+     "psycopg2.errors.InsufficientPrivilege: permission denied for table payroll_v2"
+    ],
+    "suggested_fix": [
+     "payroll_v2 tablosuna yazma yetkisi olan bir kullanıcı veya rol kullanarak load_payroll taskını yeniden çalıştır.",
+     "payroll_v2 tablosuna yazma yetkisi kontrol et ve gerekirse yetkileri doğru kullanıcının veya rollerin üzerinde ayarlayın."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.9
+   },
+   "hata": null
+  },
+  {
+   "vaka": "kilit_zaman_asimi",
+   "satir": false,
+   "kategori": false,
+   "retry": false,
+   "kok_neden": true,
+   "puan": 25,
+   "kanit_dogrulama": 0.0,
+   "sure_s": 309.9,
+   "input_tokens": 16296,
+   "output_tokens": 930,
+   "arac_cagrisi": 4,
+   "teshis": {
+    "category": "altyapi",
+    "severity": "orta",
+    "summary": "Veritabanında lock_timeout hatası nedeniyle update_dim_employee task başarısız oldu.",
+    "root_cause": "Veritabanının yüksek sorgu yükünden kaynaklanan lock_timeout hatası.",
+    "evidence": [
+     "LOG:  lock_timeout = '30s'",
+     "ERROR:  canceling statement due to lock timeout",
+     "CONTEXT:  while updating tuple (182,14) in relation 'dim_employee'"
+    ],
+    "suggested_fix": [
+     "Veritabanının durumunu kontrol et ve yüksek sorgu yükünün olup olmadığını denetle.",
+     "Diğer tablolar üzerindeki işlere bak ve lock problemi varsa bunları kontrol et.",
+     "Veritabanı optimizasyonu veya iş zamanlamasını gözden geçirmeniz gerekebilir."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.8,
+    "evidence_note": "3 kanıt satırı logda birebir bulunamadı."
+   },
+   "hata": null
+  },
+  {
+   "vaka": "eksik_kaynak_dosya",
+   "satir": true,
+   "kategori": false,
+   "retry": null,
+   "kok_neden": true,
+   "puan": 67,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 452.9,
+   "input_tokens": 7129,
+   "output_tokens": 1102,
+   "arac_cagrisi": 1,
+   "teshis": {
+    "category": "zaman_asimi",
+    "severity": "orta",
+    "summary": "wait_for_bank_file görevi 3600 saniye içinde beklenen dosya bulunamadığı için zaman aşımına uğradı.",
+    "root_cause": "Dosya `bank_statement_20261212.csv` belirli bir zaman diliminde yüklenmedi.",
+    "evidence": [
+     "2026-12-13, 04:00:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv",
+     "2026-12-13, 05:00:02 UTC] {taskinstance.py:3313} ERROR - Task failed with exception",
+     "Traceback (most recent call last):",
+     "  File \"/home/airflow/.local/lib/python3.11/site-packages/airflow/sensors/base.py\", line 293, in execute",
+     "    raise AirflowSensorTimeout(message)",
+     "airflow.exceptions.AirflowSensorTimeout: Sensor has timed out; run duration of 3600.4 seconds exceeds the specified timeout of 3600.0."
+    ],
+    "suggested_fix": [
+     "Task'ın `timeout` parametresini 4800 saniye olarak artırın.",
+     "Veri dosyasının belirli bir zaman diliminde yüklenme durumunu kontrol edin."
+    ],
+    "retry_recommended": true,
+    "confidence": 0.95
+   },
+   "hata": null
+  },
+  {
+   "vaka": "metadata_db_dns",
+   "satir": false,
+   "kategori": false,
+   "retry": true,
+   "kok_neden": true,
+   "puan": 50,
+   "kanit_dogrulama": 0.25,
+   "sure_s": 337.1,
+   "input_tokens": 12726,
+   "output_tokens": 1041,
+   "arac_cagrisi": 3,
+   "teshis": {
+    "category": "kaynak_sistem",
+    "severity": "orta",
+    "summary": "archive_files görevi, belirli bir zaman diliminde 'airflow-postgres' adını çözümleyememiş ve veritabanına bağlanamamış.",
+    "root_cause": "Belirli bir zaman diliminde ağ sorunları veya DNS ayarları değişiklikler nedeniyle 'airflow-postgres' adını çözümleyemedi.",
+    "evidence": [
+     "could not translate host name 'airflow-postgres' to address: Temporary failure in name resolution",
+     "airflow.models.variable.set: session.flush()",
+     "sqlalchemy.exc.OperationalError: could not translate host name 'airflow-postgres' to address: Temporary failure in name resolution",
+     "Marking task as FAILED"
+    ],
+    "suggested_fix": [
+     "Ağ durumu kontrolü yapın ve belirli bir zaman diliminde ağ sorunları olup olmadığını kontrol edin.",
+     "DNS ayarlarınızı kontrol edin ve 'airflow-postgres' adının doğru DNS bilgilerine sahip olduğundan emin olun.",
+     "Docker hizmetlerini kontrol edin ve gerekirse yeniden başlatın.",
+     "Airflow configuration dosyasındaki veritabanı bağlantı bilgilerini kontrol edin."
+    ],
+    "retry_recommended": true,
+    "confidence": 0.8,
+    "evidence_note": "3 kanıt satırı logda birebir bulunamadı."
+   },
+   "hata": null
+  },
+  {
+   "vaka": "tip_uyusmazligi",
+   "satir": false,
+   "kategori": true,
+   "retry": true,
+   "kok_neden": true,
+   "puan": 75,
+   "kanit_dogrulama": 0.0,
+   "sure_s": 305.4,
+   "input_tokens": 5266,
+   "output_tokens": 922,
+   "arac_cagrisi": 1,
+   "teshis": {
+    "category": "veri_kalitesi",
+    "severity": "yüksek",
+    "summary": "bank_statement_raw tablosundan çekilen bazı satırlar amount sütununda N/A değerlerini içermekte ve bu, numeric tipine dönüştürme sırasında hata vermektedir.",
+    "root_cause": "stg.bank_statement_raw tablosundan çekilen bazı satırlar amount sütununda 'N/A' değerlerini içeriyormuş olup numeric tipine dönüştürme sırasında hata vermektedir.",
+    "evidence": [
+     "Log: psycopg2.errors.InvalidTextRepresentation: invalid input syntax for type numeric: \"N/A\"",
+     "Log: stg.bank_statement_raw: 3 satırda beklenmeyen değer olabilir"
+    ],
+    "suggested_fix": [
+     "Veri kontrol sorgusu: SELECT COUNT(*) FROM stg.bank_statement_raw WHERE file_date = '2026-12-12' AND amount::text LIKE '%N/A%';",
+     "Veri ön işleme döngüsü: SELECT line_id, account_no, amount FROM stg.bank_statement_raw WHERE file_date = '2026-12-12' AND amount::text NOT LIKE '%N/A%';",
+     "DAG'a kontrol eklemek: Gereksiz 'N/A' değerlerini filtreleyen ve veriyi numeric tipine dönüştürmeden önce kontrol etmek için SQL sorgusu ekleme."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.95,
+    "evidence_note": "2 kanıt satırı logda birebir bulunamadı."
+   },
+   "hata": null
+  },
+  {
+   "vaka": "belirsiz",
+   "satir": true,
+   "kategori": false,
+   "retry": null,
+   "kok_neden": false,
+   "puan": 33,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 290.6,
+   "input_tokens": 8263,
+   "output_tokens": 996,
+   "arac_cagrisi": 2,
+   "teshis": {
+    "category": "kod_hatasi",
+    "severity": "orta",
+    "summary": "Bash komutu başarısız oldu ve hata mesajı görüntülenmedi.",
+    "root_cause": "Bash komutu başarısız oldu ve hata mesajı görüntülenmedi. Komutun hedeflenen dosyaları veya klasörlerin doğru yolları içerip içermediğini kontrol etmek için hata mesajlarını ekrana yazdırma veya kaydetme gibi adımlar önerilir.",
+    "evidence": [
+     "Bash command failed. The command returned a non-zero exit code 3."
+    ],
+    "suggested_fix": [
+     "export_report.sh skriptinde hata mesajlarını ekrana yazdırma veya kaydetme gibi adımlar ekleyin.",
+     "Hata mesajlarını kontrol etmek için cat /tmp/export_headcount_error.log komutunu çalıştırın."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.8
+   },
+   "hata": null
+  }
+ ],
+ "ozet": {
+  "vaka": 10,
+  "satir": "7/10",
+  "kategori": "3/10",
+  "retry": "6/8",
+  "kok_neden": "9/10",
+  "ortalama_puan": 65,
+  "toplam_sure_s": 3649.3,
+  "ortalama_sure_s": 364.9,
+  "toplam_token": 140390,
+  "hedef_tuttu": false
+ }
+}

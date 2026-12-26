@@ -180,3 +180,26 @@ def test_incomplete_final_diagnosis_gets_defaults(env):
     r = triage(mock.ref_for("bellek"), mock, mem, ScriptedProvider([[("submit_diagnosis", {"category": "yetki", "root_cause": ""})]]), s)
     assert r.diagnosis["category"] == "yetki" and r.diagnosis["confidence"] == 0.0
     assert "manuel" in r.diagnosis["root_cause"] and r.diagnosis["evidence"]
+
+
+def test_evidence_is_grounded_to_real_log_lines(env):
+    """Küçük farkla yazılan kanıt gerçek satıra çevrilir, uydurma satır işaretlenir."""
+    s, mock, mem = env
+    ev = ["Log: psycopg2.errors.UndefinedColumn: column s.cost_center_cd does not exist",
+          "HINT: Perhaps you meant to reference the column 's.cost_center_code'.",
+          "psycopg2.errors.DeadlockDetected: process 12 waits for ShareLock"]
+    r = triage(mock.ref_for("eksik_kolon"), mock, mem, ScriptedProvider([[("submit_diagnosis", {**DIAG, "evidence": ev})]]), s)
+    log = redact(mock.get_task_log(r.ref))
+    got = r.diagnosis["evidence"]
+    assert got[0] == "psycopg2.errors.UndefinedColumn: column s.cost_center_cd does not exist"
+    assert got[1].startswith("HINT:  Perhaps") and all(g in log for g in got[:2])
+    assert got[2] == ev[2] and r.diagnosis["evidence_note"].startswith("1 ")
+
+
+def test_model_sees_history_and_category_meanings(env):
+    from triage_agent.tools import SUBMIT_SCHEMA
+    s, mock, mem = env
+    prov = ScriptedProvider([[("submit_diagnosis", DIAG)]])
+    triage(mock.ref_for("trino_baglanti"), mock, mem, prov, s)
+    assert "Son çalışmalar (en yeni önce): failed (6 sn), success" in prov.user
+    assert "metadata veritabanı" in SUBMIT_SCHEMA["properties"]["category"]["description"]

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+from difflib import SequenceMatcher
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -32,9 +33,11 @@ Görevin: hata alan task için KÖK NEDENİ bulmak ve nöbetçi mühendisin heme
 4. submit_diagnosis ile bitir.
 
 Kurallar:
-- Kanıt (evidence) satırlarını logdan BİREBİR kopyala, uydurma.
+- Kanıt (evidence) satırlarını logdan BİREBİR kopyala: başına "Log:", "ERROR:" gibi bir şey ekleme, tırnakları değiştirme, uydurma.
+  İlk kanıt, hatayı asıl söyleyen satır olsun (genelde traceback'in sonundaki istisna satırı).
 - Emin değilsen confidence'ı düşük ver ve root_cause'da belirsizliği yaz.
-- Geçici hatalar (bağlantı reddi, ağ, lock timeout) için geçmişte aynı task başarılıysa retry_recommended=true.
+- Geçici hatalar (bağlantı reddi, ağ/DNS, lock timeout) için geçmişte aynı task başarılıysa retry_recommended=true.
+  Task'ın son çalışmaları ilk mesajda verilir.
   Kod/şema/veri hatalarında yeniden çalıştırmak işe yaramaz: false.
 - Çözüm adımları somut olsun: kontrol SQL'i, düzeltilecek dosya/satır, çalıştırılacak komut.
 - Asla veri silen/değiştiren bir komutu "hemen çalıştır" diye önerme; önce kontrol sorgusu ver.
@@ -54,7 +57,18 @@ class TriageResult:
     log_tail: str = ""  # maskelenmiş; mail eki için
 
 
-def _initial_message(ref: TaskRef, ti: dict[str, Any], tail: str) -> str:
+def _history_line(airflow: AirflowLike, ref: TaskRef) -> str:
+    """Son çalışmaların durumu, en yeni önce. Küçük modeller geçmişe bakmayı atladığı için baştan verilir."""
+    try:
+        rows = airflow.get_task_history(ref, 10)
+    except Exception:
+        return ""
+    runs = [f"{r.get('state')} ({r['duration_s']:.0f} sn)" if isinstance(r.get("duration_s"), (int, float)) else str(r.get("state"))
+            for r in rows]
+    return "Son çalışmalar (en yeni önce): " + ", ".join(runs) + "\n\n" if runs else ""
+
+
+def _initial_message(ref: TaskRef, ti: dict[str, Any], tail: str, history: str = "") -> str:
     info = {
         "dag_id": ref.dag_id, "task_id": ref.task_id, "run_id": ref.run_id, "try_number": ref.try_number,
         "operator": ti.get("operator"), "start_date": ti.get("start_date"), "end_date": ti.get("end_date"),
@@ -62,7 +76,7 @@ def _initial_message(ref: TaskRef, ti: dict[str, Any], tail: str) -> str:
     }
     return (
         "Hata alan task:\n```json\n" + redact(json.dumps(info, ensure_ascii=False, indent=1, default=str)) + "\n```\n\n"
-        "Logun son kısmı:\n```\n" + tail + "\n```\n\nTeşhis et."
+        + redact(history) + "Logun son kısmı:\n```\n" + tail + "\n```\n\nTeşhis et."
     )
 
 
@@ -93,6 +107,32 @@ def _strip_line_number(line: str) -> str:
     return _LINE_NO.sub("", line, count=1)
 
 
+_LOG_PREFIX = re.compile(r"^\[[^\]]*\]\s*(\{[^}]*\}\s*)?(\w+\s*-\s*)?")
+_LABEL = re.compile(r"^(?:log|error|hata|kanıt|warning|uyarı|detail)\s*:\s*", re.IGNORECASE)
+
+
+def _ground_evidence(line: str, log_lines: list[str]) -> str | None:
+    """Kanıtı gerçek log satırına bağlar. Model satırı küçük farklarla yazdıysa (eklenmiş etiket, değişmiş tırnak)
+    logdaki ASIL satırı döndürür; yeterince benzeyen satır yoksa None (uydurma sayılır)."""
+    def norm(s: str) -> str:
+        return re.sub(r"\s+", " ", re.sub(r"[\"'`]", "", s)).strip().lower()
+
+    target = norm(_LABEL.sub("", line.strip()))
+    if len(target) < 15:
+        return None
+    best, best_score = None, 0.85
+    for raw in log_lines:
+        body = norm(_LOG_PREFIX.sub("", raw.strip()))
+        if len(body) < 15:
+            continue
+        if target in body:
+            return raw.strip()
+        m = SequenceMatcher(None, target, body, autojunk=False)
+        if m.real_quick_ratio() > best_score and m.quick_ratio() > best_score and (score := m.ratio()) > best_score:
+            best, best_score = raw.strip(), score
+    return best
+
+
 def _validate(diag: dict[str, Any]) -> list[str]:
     missing = [k for k in SUBMIT_SCHEMA["required"] if k not in diag or diag[k] in (None, "", [])]
     return missing
@@ -120,7 +160,7 @@ def triage(ref: TaskRef, airflow: AirflowLike, memory: IncidentMemory, provider:
                                 trace={"not": f"{settings.dedup_hours} saat içinde aynı hata; #{dup['id']} teşhisi kullanıldı"})
 
     tracer = Tracer(settings.data_dir / "traces", {"task": ref.key(), "signature": signature})
-    provider.start(SYSTEM_PROMPT, _initial_message(ref, ti, tail))
+    provider.start(SYSTEM_PROMPT, _initial_message(ref, ti, tail, _history_line(airflow, ref)))
 
     diagnosis: dict[str, Any] | None = None
     max_input_tokens = 0
@@ -194,9 +234,17 @@ def triage(ref: TaskRef, airflow: AirflowLike, memory: IncidentMemory, provider:
         for e in diagnosis.get("evidence", []) if isinstance(e, str)
         for line in e.splitlines() if line.strip()
     ]
-    verified = [e for e in diagnosis["evidence"] if e and e.strip()[:80] in full_log]
-    if len(verified) < len(diagnosis.get("evidence", [])):
-        diagnosis["evidence_note"] = f"{len(diagnosis['evidence']) - len(verified)} kanıt satırı logda birebir bulunamadı."
+    log_lines, checked, missing = full_log.splitlines(), [], 0
+    for e in diagnosis["evidence"]:
+        if e.strip()[:80] not in full_log:
+            real = _ground_evidence(e, log_lines)
+            missing += real is None
+            e = real or e
+        if e not in checked:
+            checked.append(e)
+    diagnosis["evidence"] = checked
+    if missing:
+        diagnosis["evidence_note"] = f"{missing} kanıt satırı logda bulunamadı."
 
     if context_truncated:
         diagnosis["context_note"] = (

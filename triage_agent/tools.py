@@ -14,22 +14,24 @@ from .memory import IncidentMemory
 from .providers import ToolSpec
 from .redact import redact
 
-CATEGORIES = [
-    "kod_hatasi",          # Python/SQL hatası, yanlış kolon/tablo adı, syntax
-    "veri_kalitesi",       # duplicate key, null, tip uyuşmazlığı, beklenmeyen veri
-    "kaynak_sistem",       # kaynak DB / API / dosya erişilemez, bağlantı reddedildi
-    "kaynak_yetersizligi", # bellek (OOM, SIGKILL), disk, Trino memory limit
-    "yetki",               # permission denied, kimlik doğrulama
-    "zaman_asimi",         # timeout, lock bekleme, uzun süren sorgu
-    "upstream_bagimlilik", # beklenen veri / upstream task / sensor
-    "altyapi",             # worker, scheduler, docker, ağ, Airflow'un kendisi
-    "bilinmiyor",
-]
+CATEGORY_HELP = {
+    "kod_hatasi": "Python/SQL hatası, yanlış ya da değişmiş kolon/tablo adı, syntax",
+    "veri_kalitesi": "verinin kendisi sorunlu: tekrar eden anahtar, null, tip uyuşmazlığı, beklenmeyen değer",
+    "kaynak_sistem": "kaynak veritabanı/API/sorgu motoru erişilemez, bağlantı reddedildi",
+    "kaynak_yetersizligi": "bellek (OOM, SIGKILL), disk, sorgu bellek sınırı",
+    "yetki": "permission denied, kimlik doğrulama, erişim izni",
+    "zaman_asimi": "sorgu ya da kilit bekleme süresi doldu (statement/lock timeout)",
+    "upstream_bagimlilik": "beklenen dosya/veri/önceki task gelmedi; sensor boşuna bekledi",
+    "altyapi": "Airflow'un kendisi: worker, scheduler, metadata veritabanı, docker, iç ağ/DNS",
+    "bilinmiyor": "log nedeni göstermiyor; tahmin etmek yerine bunu seç",
+}
+CATEGORIES = list(CATEGORY_HELP)
 
 SUBMIT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
-        "category": {"type": "string", "enum": CATEGORIES},
+        "category": {"type": "string", "enum": CATEGORIES,
+                     "description": "Belirtiye değil kök nedene göre seç. " + "; ".join(f"{k}: {v}" for k, v in CATEGORY_HELP.items())},
         "severity": {"type": "string", "enum": ["dusuk", "orta", "yuksek", "kritik"],
                      "description": "Rapor/iş etkisine göre. Günlük ana yükleme kırıldıysa yüksek/kritik."},
         "summary": {"type": "string", "description": "Tek cümlelik Türkçe özet."},

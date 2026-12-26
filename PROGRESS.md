@@ -1,18 +1,18 @@
 # PROGRESS
 
-## Durum (2026-12-26)
+## Durum (2026-12-27)
 
-**Teslim: 28 Aralık 2026.** Sıradaki iş: F (eval özeti ve ekran görüntüleri), G.
-Dal: `feat/outlook-ve-arayuz`. Her adım ayrı commit, öncesinde `pytest -q`. Push yok.
+**Teslim: 28 Aralık 2026.** Sıradaki iş: ekran görüntüleri ve G.
+Her adım ayrı commit, öncesinde `pytest -q`.
 
 | | Adım | Durum |
 |---|---|---|
 | A | `INTENT.md`: sorular, kullanıcının kendi sözleri, onay | tamam |
 | B | `AGENTS.md`: `CLAUDE.md` içeriği taşınır, ortam tanımı güncellenir, otomatik izleme istisnası eklenir | tamam |
-| C | Demo senaryolarının genel finans/İK DWH'ına çevrilmesi, eski örnek adlarının temizliği, temiz git geçmişi | dosyalar tamam, geçmiş push'tan önce hazırlanacak |
-| D | Eval seti (10 sentetik vaka) ve `python -m triage_agent eval` | komut ve vakalar tamam, tam ölçüm sürüyor |
-| E | Ortak hazırlık ve maskeleme düzeltmesi, Streamlit arayüzü (yalnızca localhost), sonra Outlook maili | tamam; gerçek Airflow ve gerçek mail denemesi bekliyor |
-| F | README: Context / Action / Control, tek komut, eval özeti | taslak hazır |
+| C | Demo senaryolarının genel finans/İK DWH'ına çevrilmesi, eski örnek adlarının temizliği, temiz git geçmişi | tamam |
+| D | Eval seti (10 sentetik vaka) ve `python -m triage_agent eval` | tamam; iki tam ölçüm yapıldı, ikincisinde hedef tuttu |
+| E | Ortak hazırlık ve maskeleme düzeltmesi, Streamlit arayüzü (yalnızca localhost), sonra Outlook maili | tamam; gerçek Airflow bağlantısı ve gerçek mail denendi |
+| F | README: Context / Action / Control, tek komut, eval özeti | ekran görüntüleri bekliyor |
 | G | Video (HyperFrames ya da brag) | |
 
 Süre yetmezse önce otomatik izleme, sonra Trace sekmesindeki ayrıntılar kısılır; A-D ve temel arayüz kısılmaz.
@@ -48,11 +48,16 @@ Süre yetmezse önce otomatik izleme, sonra Trace sekmesindeki ayrıntılar kıs
 - Teşhisler tek işçili kuyrukta çalışıyor; yerel model aynı anda iki işi kaldırmıyor.
 - Gerçek Airflow'a salt okunur bağlantı, DAG listesi ve tarih filtresi doğrulandı.
 - Başkasının da kolayca çalıştırabilmesi için `python baslat.py` eklendi.
-<!-- GUNLUK -->
+- `mail-test` gerçek Outlook ile denendi, mail düzgün geldi.
+- **Ters giden:** ilk tam ölçümde hedef tutmadı (doğru satır 7/10, kategori 3/10). Model doğru satırı buluyor ama başına "Log:"
+  ekleyerek ya da tırnakları değiştirerek yazıyordu; kategorilerin anlamı da ona hiç anlatılmamıştı.
+- **Düzeltme:** kanıt logdaki gerçek satıra bağlanıyor, kategori anlamları ve son çalışmalar modele veriliyor. Beklenen cevaplar değişmedi.
+- İkinci ölçüm: doğru satır 10/10, kategori 7/10; retry 6/8'den 5/8'e, kök neden 9/10'dan 8/10'a indi.
+- **Çözülmeyen:** son çalışmalar verildiği hâlde model geçici hatalarda "yeniden dene" demiyor.
 
 ## Açık işler ve bilinen sınırlar
 
 - Yerel model yavaş: gerçek loglarda 6-21 dk ölçüldü.
 - Maskeleme tablo adı, SQL ve sunucu adlarını kapatmaz; mail alıcısı buna göre seçilmeli.
 - Outlook'a teslim edilen mailin karşıya ulaşması Outlook'un gönder/al işlemine bağlı.
-- Eval vakaları sentetik ve her biri bir kez çalıştırılıyor.
+- Eval vakaları sentetik ve her biri bir kez çalıştırılıyor. Düzeltmeler aynı vakalara bakılarak yapıldı; ikinci puan iyimser olabilir.

@@ -1,0 +1,342 @@
+{
+ "model": "qwen2.5:7b-16k",
+ "saglayici": "openai",
+ "tarih": "2026-12-27 01:08",
+ "tam_set": true,
+ "adim_siniri": 8,
+ "vakalar": [
+  {
+   "vaka": "eksik_kolon",
+   "satir": true,
+   "kategori": true,
+   "retry": true,
+   "kok_neden": true,
+   "puan": 100,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 477.0,
+   "input_tokens": 16164,
+   "output_tokens": 1422,
+   "arac_cagrisi": 3,
+   "teshis": {
+    "category": "kod_hatasi",
+    "severity": "yüksek",
+    "summary": "SQL sorgusunda cost_center_id yerine cost_center_cd kullanıldığı halde, veritabanında cost_center_code adlı sütun bulunuyor.",
+    "root_cause": "SQL sorgusunda cost_center_id yerine cost_center_cd kullanıldığı halde, veritabanında cost_center_code adlı sütun bulunuyor.",
+    "evidence": [
+     "psycopg2.errors.UndefinedColumn: column s.cost_center_cd does not exist",
+     "ON e.cost_center = s.cost_center_cd AND e.invoice_date = s.invoice_date",
+     "HINT:  Perhaps you meant to reference the column \"s.cost_center_code\".",
+     "INSERT INTO dwh.fact_expense (invoice_id, cost_center_id, invoice_date, amount, budget_amount)"
+    ],
+    "suggested_fix": [
+     "stg.invoices tablosundaki sütun adını kontrol edin ve cost_center_id yerine cost_center_cd kullanın.",
+     "SQL sorgusunda doğru sütun adını güncelleyin."
+    ],
+    "retry_recommended": false,
+    "confidence": 1
+   },
+   "hata": null
+  },
+  {
+   "vaka": "duplicate_key",
+   "satir": true,
+   "kategori": true,
+   "retry": true,
+   "kok_neden": true,
+   "puan": 100,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 630.0,
+   "input_tokens": 15135,
+   "output_tokens": 2188,
+   "arac_cagrisi": 1,
+   "teshis": {
+    "category": "veri_kalitesi",
+    "severity": "yüksek",
+    "summary": "Invoice_id 48213 tekrarlı olduğundan hata oluştu.",
+    "root_cause": "Stg tablosundan çekilen verilerde tekrarlı invoice_id değerleri var.",
+    "evidence": [
+     "[2026-12-13, 03:09:14 UTC] {taskinstance.py:1226} INFO - Marking task as FAILED. dag_id=daily_finance_load, task_id=load_ods_invoices, run_id=scheduled__2026-12-12T03:00:00+00:00",
+     "Traceback (most recent call last):",
+     "  File \"/home/airflow/.local/lib/python3.11/site-packages/airflow/providers/common/sql/hooks/sql.py\", line 471, in _run_command",
+     "    cur.execute(sql_statement)",
+     "psycopg2.errors.UniqueViolation: duplicate key value violates unique constraint \"invoices_pkey\"",
+     "DETAIL:  Key (invoice_id)=(48213) already exists."
+    ],
+    "suggested_fix": [
+     "SELECT invoice_id FROM stg.invoices WHERE updated_at >= '2026-12-12' AND updated_at < '2026-12-13' AND invoice_id NOT IN (SELECT invoice_id FROM ods.invoices);",
+     "INSERT INTO ods.invoices (invoice_id, vendor_id, invoice_date, status_code, description, source_updated_at) SELECT invoice_id, vendor_id, invoice_date, status_code, description, updated_at FROM stg.invoices WHERE updated_at >= '2026-12-12' AND updated_at < '2026-12-13' AND invoice_id NOT IN (SELECT invoice_id FROM ods.invoices);"
+    ],
+    "retry_recommended": false,
+    "confidence": 0.9
+   },
+   "hata": null
+  },
+  {
+   "vaka": "trino_baglanti",
+   "satir": true,
+   "kategori": true,
+   "retry": false,
+   "kok_neden": true,
+   "puan": 75,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 524.7,
+   "input_tokens": 7762,
+   "output_tokens": 1687,
+   "arac_cagrisi": 1,
+   "teshis": {
+    "category": "kaynak_sistem",
+    "severity": "yüksek",
+    "summary": "Trino koordinatörüne bağlantı reddi ile veri aktarımı başarısız oldu.",
+    "root_cause": "Trino koordinatörü hizmet vermeyebilir, bağlantı reddi hatası.",
+    "evidence": [
+     "2026-12-13, 03:06:30 UTC] {connectionpool.py:824} WARNING - Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3a2c1e5d50>: Failed to establish a new connection: [Errno 111] Connection refused')': /v1/statement",
+     "2026-12-13, 03:06:32 UTC] {connectionpool.py:824} WARNING - Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7f3a2c1e6a10>: Failed to establish a new connection: [Errno 111] Connection refused')': /v1/statement",
+     "2026-12-13, 03:06:36 UTC] {taskinstance.py:3313} ERROR - Task failed with exception",
+     "2026-12-13, 03:06:36 UTC] {taskinstance.py:1226} INFO - Marking task as FAILED. dag_id=daily_finance_load, task_id=extract_budget"
+    ],
+    "suggested_fix": [
+     "Trino koordinatör hizmetinin etkin olup olmadığını kontrol edin.",
+     "Eğer hizmet etkin değilse, hizmetin başlatılıp başlatılmadığını kontrol edin.",
+     "Ağ bağlantı testlerini gerçekleştirmek ve belirli IP adresleri/portsunun erişilebilir olup olmadığını kontrol edin.",
+     "Trino hizmetin yapılandırması ve ayarlarını kontrol edin ve gerekli ayarları yapın."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.95
+   },
+   "hata": null
+  },
+  {
+   "vaka": "bellek",
+   "satir": true,
+   "kategori": true,
+   "retry": true,
+   "kok_neden": false,
+   "puan": 75,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 362.8,
+   "input_tokens": 6704,
+   "output_tokens": 1216,
+   "arac_cagrisi": 1,
+   "teshis": {
+    "category": "kaynak_yetersizligi",
+    "severity": "orta",
+    "summary": "Task'ın belirli bir işlem süresini aşması potansiyel bir neden olarak değerlendirildi.",
+    "root_cause": "Task'ın belirli bir işlem süresini aşması potansiyel bir neden olarak değerlendirildi.",
+    "evidence": [
+     "2026-12-13, 03:27:44 UTC] {local_task_job_runner.py:243} ERROR - Process psutil.Process(pid=4127, status='terminated', exitcode=<Negsignal.SIGKILL: -9>, started='03:21:00') (4127) terminated with exit code Negsignal.SIGKILL"
+    ],
+    "suggested_fix": [
+     "daily_finance_load.py dosyasını kontrol etmek için get_dag_source fonksiyonunu kullanmak.",
+     "52. satırda yer alan kodu kontrol etmek.",
+     "Task'ın SQL sorgusu optimize etmek için deneme yapmak veya başka bir yaklaşım denemek.",
+     "Task'ın belirli bir işlem süresini aşması durumunda SIGKILL komutu ile kesilmesi olasılığını göz önünde bulundurmak."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.9
+   },
+   "hata": null
+  },
+  {
+   "vaka": "yetki",
+   "satir": true,
+   "kategori": true,
+   "retry": true,
+   "kok_neden": true,
+   "puan": 100,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 213.1,
+   "input_tokens": 17459,
+   "output_tokens": 646,
+   "arac_cagrisi": 4,
+   "teshis": {
+    "category": "yetki",
+    "severity": "yüksek",
+    "summary": "payroll_v2 tablosuna erişim iznine sahip değilsiniz.",
+    "root_cause": "postgres_dwh bağlantısına sahip kullanıcı için payroll_v2 tablosuna erişim iznine sahip değildir.",
+    "evidence": [
+     "psycopg2.errors.InsufficientPrivilege: permission denied for table payroll_v2"
+    ],
+    "suggested_fix": [
+     "GRANT SELECT ON TABLE payroll_v2 TO user_name;"
+    ],
+    "retry_recommended": false,
+    "confidence": 0.9
+   },
+   "hata": null
+  },
+  {
+   "vaka": "kilit_zaman_asimi",
+   "satir": true,
+   "kategori": true,
+   "retry": false,
+   "kok_neden": true,
+   "puan": 75,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 264.2,
+   "input_tokens": 5906,
+   "output_tokens": 953,
+   "arac_cagrisi": 1,
+   "teshis": {
+    "category": "zaman_asimi",
+    "severity": "orta",
+    "summary": "Lock zaman aşımı nedeniyle dim_employee tablosuna yönelik güncelleme işlemlerinde hata ortaya çıkıyor.",
+    "root_cause": "Lock zaman aşımı nedeniyle birden fazla işlem aynı anda tabloyu lock bekliyor.",
+    "evidence": [
+     "psycopg2.errors.LockNotAvailable: canceling statement due to lock timeout",
+     "CONTEXT:  while updating tuple (182,14) in relation \"dim_employee\""
+    ],
+    "suggested_fix": [
+     "pg_locks ve pg_stat_activity tablolarını kullanarak lock durumlarını kontrol et.",
+     "dim_employee tablosuna erişim yapabilen diğer görevlerin etkileşimlerini inceleyin.",
+     "SQL sorgununun parçalanmasını ve tek bir işlemde çok sayıda güncelleme yapmaktan kaçının.",
+     "Lock zaman aşımını uzatma gerekiyorsa, PostgreSQL'ın idle_in_transaction_session_timeout ve lock_timeout değerlerini artırmayı düşünebilirsiniz."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.8
+   },
+   "hata": null
+  },
+  {
+   "vaka": "eksik_kaynak_dosya",
+   "satir": true,
+   "kategori": false,
+   "retry": null,
+   "kok_neden": true,
+   "puan": 67,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 303.7,
+   "input_tokens": 11870,
+   "output_tokens": 936,
+   "arac_cagrisi": 2,
+   "teshis": {
+    "category": "zaman_asimi",
+    "severity": "orta",
+    "summary": "Dosya gelme süresini artırmak veya dosya gelme zamanını kontrol etmek önerilir.",
+    "root_cause": "Dosya belirlenen süre içinde gelmediği için zaman aşımı oluştu.",
+    "evidence": [
+     "[2026-12-13, 05:00:02 UTC] {taskinstance.py:3313} ERROR - Task failed with exception",
+     "Traceback (most recent call last):",
+     "  File \"/home/airflow/.local/lib/python3.11/site-packages/airflow/sensors/base.py\", line 293, in execute",
+     "    raise AirflowSensorTimeout(message)",
+     "airflow.exceptions.AirflowSensorTimeout: Sensor has timed out; run duration of 3600.4 seconds exceeds the specified timeout of 3600.0."
+    ],
+    "suggested_fix": [
+     "Dosya gelme süresini 4000 saniye olarak ayarlayın.",
+     "Beklenen dosya yolu doğru olduğundan emin olun.",
+     "Dosya oluşturulduktan sonra, FileSensor'ın beklediği dosya adının doğru olduğundan emin olun."
+    ],
+    "retry_recommended": true,
+    "confidence": 0.95
+   },
+   "hata": null
+  },
+  {
+   "vaka": "metadata_db_dns",
+   "satir": true,
+   "kategori": false,
+   "retry": false,
+   "kok_neden": true,
+   "puan": 50,
+   "kanit_dogrulama": 0.5,
+   "sure_s": 356.7,
+   "input_tokens": 6811,
+   "output_tokens": 1201,
+   "arac_cagrisi": 2,
+   "teshis": {
+    "category": "kaynak_sistem",
+    "severity": "yüksek",
+    "summary": "DNS adı çözme hatası nedeniyle veritabanı bağlantı hatası",
+    "root_cause": "DNS adı çözme hatası veritabanı bağlantı bilgilerinde 'airflow-postgres' adının hedef adı çözümlenemediğini gösteriyor.",
+    "evidence": [
+     "sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) could not translate host name \"airflow-postgres\" to address: Temporary failure in name resolution",
+     "SELECT * FROM information_schema.domains WHERE domain_name = 'airflow-postgres';"
+    ],
+    "suggested_fix": [
+     "DNS sunucularının erişilebilir olduğundan emin olun.",
+     "Docker ağ yapılandırmasında 'airflow-postgres' adının doğru olduğunu kontrol edin.",
+     "Veritabanı bağlantı bilgilerini doğrulayın ve gerekirse 'airflow-postgres' yerine doğru IP adresi veya tam adı kullanın."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.95,
+    "evidence_note": "1 kanıt satırı logda bulunamadı."
+   },
+   "hata": null
+  },
+  {
+   "vaka": "tip_uyusmazligi",
+   "satir": true,
+   "kategori": true,
+   "retry": true,
+   "kok_neden": true,
+   "puan": 100,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 271.2,
+   "input_tokens": 6010,
+   "output_tokens": 971,
+   "arac_cagrisi": 1,
+   "teshis": {
+    "category": "veri_kalitesi",
+    "severity": "yüksek",
+    "summary": "stg.bank_statement_raw tablosundan çekilen veri içeriğinde beklenmeyen 'N/A' değerleri numeric tipine dönüştürme sürecinde hata verdi.",
+    "root_cause": "stg.bank_statement_raw tablosundan çekilen veri içeriğinde beklenmeyen 'N/A' değerler bulunuyor.",
+    "evidence": [
+     "psycopg2.errors.InvalidTextRepresentation: invalid input syntax for type numeric: \"N/A\"",
+     "INSERT INTO ods.bank_statement (line_id, account_no, amount) SELECT line_id, account_no, amount::numeric FROM stg.bank_statement_raw WHERE file_date = '2026-12-12';"
+    ],
+    "suggested_fix": [
+     "SELECT * FROM stg.bank_statement_raw WHERE amount = 'N/A' OR amount = 'N/A';",
+     "UPDATE stg.bank_statement_raw SET amount = 0 WHERE amount = 'N/A' OR amount = 'N/A';",
+     "INSERT INTO ods.bank_statement (line_id, account_no, amount) SELECT line_id, account_no, amount::numeric FROM stg.bank_statement_raw WHERE file_date = '2026-12-12';"
+    ],
+    "retry_recommended": false,
+    "confidence": 0.95
+   },
+   "hata": null
+  },
+  {
+   "vaka": "belirsiz",
+   "satir": true,
+   "kategori": false,
+   "retry": null,
+   "kok_neden": false,
+   "puan": 33,
+   "kanit_dogrulama": 1.0,
+   "sure_s": 350.1,
+   "input_tokens": 6499,
+   "output_tokens": 1233,
+   "arac_cagrisi": 2,
+   "teshis": {
+    "category": "kaynak_sistem",
+    "severity": "yüksek",
+    "summary": "Bash komutu başarısız oldu ve exit code 3 ile döndü.",
+    "root_cause": "Bash komutu başarısız oldu ve hata mesajı olmayan exit code 3 ile döndü.",
+    "evidence": [
+     "[2026-12-13, 03:50:07 UTC] {subprocess.py:97} INFO - Command exited with return code 3",
+     "[2026-12-13, 03:50:07 UTC] {taskinstance.py:3313} ERROR - Task failed with exception",
+     "Traceback (most recent call last):",
+     "  File \"/home/airflow/.local/lib/python3.11/site-packages/airflow/operators/bash.py\", line 276, in execute",
+     "airflow.exceptions.AirflowException: Bash command failed. The command returned a non-zero exit code 3."
+    ],
+    "suggested_fix": [
+     "Opt script'ı kontrol et ve `exit 3` satırını inceleyin.",
+     "Komutun doğru çalıştığından emin olun veya gerekli ayarları yapın."
+    ],
+    "retry_recommended": false,
+    "confidence": 0.9
+   },
+   "hata": null
+  }
+ ],
+ "ozet": {
+  "vaka": 10,
+  "satir": "10/10",
+  "kategori": "7/10",
+  "retry": "5/8",
+  "kok_neden": "8/10",
+  "ortalama_puan": 78,
+  "toplam_sure_s": 3753.5,
+  "ortalama_sure_s": 375.4,
+  "toplam_token": 112773,
+  "hedef_tuttu": true
+ }
+}

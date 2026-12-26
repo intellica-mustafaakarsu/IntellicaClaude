@@ -53,6 +53,9 @@ Süre yetmezse önce otomatik izleme, sonra Trace sekmesindeki ayrıntılar kıs
   ekleyerek ya da tırnakları değiştirerek yazıyordu; kategorilerin anlamı da ona hiç anlatılmamıştı.
 - **Düzeltme:** kanıt logdaki gerçek satıra bağlanıyor, kategori anlamları ve son çalışmalar modele veriliyor. Beklenen cevaplar değişmedi.
 - İkinci ölçüm: doğru satır 10/10, kategori 7/10; retry 6/8'den 5/8'e, kök neden 9/10'dan 8/10'a indi.
+- **Ters giden:** gerçek modelle ekran kaydında testlerin görmediği üç kusur çıktı. Model önem derecesini "yüksek" (ü ile) yazınca
+  arayüz "-", mail "Orta" gösteriyordu; raporların altında "None" yazısı vardı; uzun kategori adı kesiliyordu. Üçü de düzeltildi.
+- Aynı kayıtta model bellek hatasını (`calc_headcount`, SIGKILL) zaman aşımı sandı; gösterdiği log satırı doğruydu, yorumu yanlıştı.
 - **Çözülmeyen:** son çalışmalar verildiği hâlde model geçici hatalarda "yeniden dene" demiyor.
 
 ## Açık işler ve bilinen sınırlar

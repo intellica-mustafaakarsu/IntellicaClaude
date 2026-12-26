@@ -133,6 +133,15 @@ def _ground_evidence(line: str, log_lines: list[str]) -> str | None:
     return best
 
 
+_ASCII = str.maketrans("çğıöşüÇĞİÖŞÜ", "cgiosuCGIOSU")
+
+
+def _enum_value(value: Any, allowed: list[str]) -> Any:
+    """Model şemadaki değeri "yüksek" gibi Türkçe harfle yazabiliyor; tanınıyorsa şemadaki yazımına çevir."""
+    key = str(value).strip().translate(_ASCII).lower().replace(" ", "_")
+    return key if key in allowed else value
+
+
 def _validate(diag: dict[str, Any]) -> list[str]:
     missing = [k for k in SUBMIT_SCHEMA["required"] if k not in diag or diag[k] in (None, "", [])]
     return missing
@@ -234,6 +243,9 @@ def triage(ref: TaskRef, airflow: AirflowLike, memory: IncidentMemory, provider:
         for e in diagnosis.get("evidence", []) if isinstance(e, str)
         for line in e.splitlines() if line.strip()
     ]
+    for field_name in ("severity", "category"):
+        diagnosis[field_name] = _enum_value(diagnosis.get(field_name), SUBMIT_SCHEMA["properties"][field_name]["enum"])
+
     log_lines, checked, missing = full_log.splitlines(), [], 0
     for e in diagnosis["evidence"]:
         if e.strip()[:80] not in full_log:

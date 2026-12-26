@@ -203,3 +203,10 @@ def test_model_sees_history_and_category_meanings(env):
     triage(mock.ref_for("trino_baglanti"), mock, mem, prov, s)
     assert "Son çalışmalar (en yeni önce): failed (6 sn), success" in prov.user
     assert "metadata veritabanı" in SUBMIT_SCHEMA["properties"]["category"]["description"]
+
+
+def test_turkish_letters_in_enum_values_are_normalized(env):
+    s, mock, mem = env
+    d = {**DIAG, "severity": "Yüksek", "category": "Kod hatası"}
+    r = triage(mock.ref_for("eksik_kolon"), mock, mem, ScriptedProvider([[("submit_diagnosis", d)]]), s)
+    assert (r.diagnosis["severity"], r.diagnosis["category"]) == ("yuksek", "kod_hatasi")

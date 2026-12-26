@@ -41,6 +41,8 @@ def test_demo_flow_with_mail_preview(at, tmp_path):
         at.run()
     assert not at.exception
     assert sum("daily_finance_load." in m.value and m.value.startswith("####") for m in at.markdown) == 4
+    assert not any("None" in m.value for m in at.markdown)
+    assert any(m.label == "Önem" and "Yüksek" in m.value for m in at.metric)
     assert any("mail gönderilmedi" in i.value for i in at.info)
     assert any("[Airflow] 4 hata teşhis edildi" in t.value for t in at.text)
     assert (tmp_path / "demo" / "incidents.sqlite").exists() and not (tmp_path / "incidents.sqlite").exists()

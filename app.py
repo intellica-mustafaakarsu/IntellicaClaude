@@ -89,7 +89,7 @@ def report_card(r) -> None:
     d = r.diagnosis
     with st.container(border=True):
         st.markdown(f"#### `{r.ref.dag_id}.{r.ref.task_id}`")
-        a, b, c, e = st.columns(4)
+        a, b, c, e = st.columns([3, 5, 2, 3])
         a.metric("Önem", SEVERITY.get(d.get("severity"), "-"))
         b.metric("Kategori", CATEGORY.get(d.get("category"), str(d.get("category", "-"))))
         try:
@@ -196,7 +196,10 @@ def scan_tab() -> None:
         worker().submit(service.run_batch, ss.batch, connect, settings, force)
         st.rerun()
     if "batch" in ss:
-        batch_progress() if not ss.batch.done else batch_result()
+        if ss.batch.done:  # tek satırlık koşul ifadesi yazılırsa Streamlit sonucu (None) ekrana basar
+            batch_result()
+        else:
+            batch_progress()
 
 
 @st.fragment(run_every=2)

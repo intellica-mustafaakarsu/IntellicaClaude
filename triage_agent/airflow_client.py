@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Protocol
+from urllib.parse import quote
 
 import requests
 
@@ -24,11 +25,14 @@ class TaskRef:
     end_date: str = ""
 
     def key(self) -> str:
-        return f"{self.dag_id}/{self.run_id}/{self.task_id}/{self.try_number}"
+        base = f"{self.dag_id}/{self.run_id}/{self.task_id}/{self.try_number}"
+        return f"{base}/{self.map_index}" if self.map_index >= 0 else base
 
 
 class AirflowLike(Protocol):
-    def list_failed_task_instances(self, since: datetime) -> list[TaskRef]: ...
+    def list_failed_task_instances(self, since: datetime, until: datetime | None = None,
+                                   dag_id: str | None = None) -> list[TaskRef]: ...
+    def list_dags(self) -> list[str]: ...
     def get_task_instance(self, ref: TaskRef) -> dict[str, Any]: ...
     def get_task_log(self, ref: TaskRef) -> str: ...
     def get_task_history(self, ref: TaskRef, limit: int = 10) -> list[dict[str, Any]]: ...
@@ -38,6 +42,8 @@ class AirflowLike(Protocol):
 class AirflowClient:
     """Airflow 2.x (/api/v1, basic auth) ve 3.x (/api/v2, JWT) destekler."""
 
+    MAX_ROWS = 1000
+
     def __init__(self, base_url: str, user: str, password: str, api_version: str = "v1", verify_ssl: bool = True):
         api_version = api_version.strip().lower()
         if api_version not in ("v1", "v2"):
@@ -45,6 +51,7 @@ class AirflowClient:
         self.base = base_url.rstrip("/")
         self.api_version = api_version
         self.api = f"{self.base}/api/{api_version}"
+        self.truncated = False  # son listeleme MAX_ROWS sınırında kesildi mi?
         self.s = requests.Session()
         self.s.verify = verify_ssl
         self.s.headers["Accept"] = "application/json"
@@ -61,23 +68,38 @@ class AirflowClient:
         return r.json()
 
     # ---- okuma metotları ----
-    def list_failed_task_instances(self, since: datetime) -> list[TaskRef]:
-        """Belirtilen tarihten sonra fail olan task'lar, en yeni önce."""
+    def _paged(self, path: str, key: str, **params: Any) -> list[dict[str, Any]]:
+        """Tüm sayfaları toplar. Sunucu istenen limitten küçük sayfa döndürebilir; bu yüzden
+        bitiş, sayfa boyuna değil total_entries'e bakılarak anlaşılır."""
         rows: list[dict[str, Any]] = []
-        offset, page = 0, 100
-        while offset < 1000:
-            data = self._get(
-                "/dags/~/dagRuns/~/taskInstances",
-                state="failed",
-                end_date_gte=since.astimezone(timezone.utc).isoformat(),
-                limit=page,
-                offset=offset,
-            )
-            batch = data.get("task_instances", [])
+        self.truncated = False
+        while True:
+            data = self._get(path, limit=100, offset=len(rows), **params)
+            batch = data.get(key, [])
             rows.extend(batch)
-            if len(batch) < page:
-                break
-            offset += page
+            total = data.get("total_entries")
+            if not batch or (len(rows) >= total if total is not None else len(batch) < 100):
+                return rows
+            if len(rows) >= self.MAX_ROWS:
+                self.truncated = True
+                return rows
+
+    def health(self) -> dict[str, Any]:
+        return self._get("/health" if self.api_version == "v1" else "/monitor/health")
+
+    def list_dags(self) -> list[str]:
+        """Aktif DAG'ların adları (alfabetik)."""
+        active = {"only_active": "true"} if self.api_version == "v1" else {"exclude_stale": "true"}
+        return sorted(d["dag_id"] for d in self._paged("/dags", "dags", order_by="dag_id", **active))
+
+    def list_failed_task_instances(self, since: datetime, until: datetime | None = None,
+                                   dag_id: str | None = None) -> list[TaskRef]:
+        """Verilen aralıkta fail olan task'lar, en yeni önce. dag_id verilmezse tüm DAG'lar."""
+        params: dict[str, Any] = {"state": "failed", "end_date_gte": since.astimezone(timezone.utc).isoformat()}
+        if until is not None:
+            params["end_date_lte"] = until.astimezone(timezone.utc).isoformat()
+        scope = quote(dag_id, safe="") if dag_id else "~"
+        rows = self._paged(f"/dags/{scope}/dagRuns/~/taskInstances", "task_instances", **params)
         refs = [
             TaskRef(
                 dag_id=ti["dag_id"],
@@ -93,7 +115,8 @@ class AirflowClient:
         return refs
 
     def get_task_instance(self, ref: TaskRef) -> dict[str, Any]:
-        return self._get(f"/dags/{ref.dag_id}/dagRuns/{ref.run_id}/taskInstances/{ref.task_id}")
+        path = f"/dags/{ref.dag_id}/dagRuns/{ref.run_id}/taskInstances/{ref.task_id}"
+        return self._get(f"{path}/{ref.map_index}" if ref.map_index >= 0 else path)
 
     def get_task_log(self, ref: TaskRef) -> str:
         url = f"{self.api}/dags/{ref.dag_id}/dagRuns/{ref.run_id}/taskInstances/{ref.task_id}/logs/{ref.try_number}"
@@ -155,12 +178,20 @@ class MockAirflowClient:
                 return TaskRef(t["dag_id"], t["run_id"], t["task_id"], t.get("try_number", 1))
         raise KeyError(f"Senaryo bulunamadı: {name}. Mevcut: {[s['name'] for s in self.scenarios.values()]}")
 
-    def list_failed_task_instances(self, since: datetime) -> list[TaskRef]:
-        refs = [
-            TaskRef(s["task"]["dag_id"], s["task"]["run_id"], s["task"]["task_id"], s["task"].get("try_number", 1),
-                    end_date=s["task"].get("end_date", ""))
-            for s in self.scenarios.values()
-        ]
+    truncated = False
+
+    def list_dags(self) -> list[str]:
+        return sorted({s["task"]["dag_id"] for s in self.scenarios.values()})
+
+    def list_failed_task_instances(self, since: datetime, until: datetime | None = None,
+                                   dag_id: str | None = None) -> list[TaskRef]:
+        refs = []
+        for s in self.scenarios.values():
+            t = s["task"]
+            end = datetime.fromisoformat(t["end_date"])
+            if end < since or (until and end > until) or (dag_id and t["dag_id"] != dag_id):
+                continue
+            refs.append(TaskRef(t["dag_id"], t["run_id"], t["task_id"], t.get("try_number", 1), end_date=t["end_date"]))
         refs.sort(key=lambda r: r.end_date, reverse=True)
         return refs
 

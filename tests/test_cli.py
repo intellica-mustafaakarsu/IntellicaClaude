@@ -44,11 +44,11 @@ def test_recent_and_pick(monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("NOTIFY_CHANNELS", "file")
     monkeypatch.setattr(cli, "_real_airflow", lambda s: mock)
     monkeypatch.setattr(cli, "_provider", lambda s: ScriptedProvider([[("submit_diagnosis", DIAG)]]))
-    cli.main(["son-hatalar", "--gun", "7"])
+    cli.main(["son-hatalar", "--gun", "3650"])
     out = capsys.readouterr().out
     lines = [l for l in out.splitlines() if l.strip()[:2].rstrip(".").isdigit()]
     assert len(lines) == 4 and "calc_headcount" in lines[0]  # en yeni önce
-    cli.main(["triage", "--sec", "2"])
+    cli.main(["triage", "--sec", "2", "--gun", "3650"])
     out = capsys.readouterr().out
     assert "build_fact_expense" in out
     assert list((tmp_path / "reports").glob("*.md"))

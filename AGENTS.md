@@ -22,7 +22,8 @@ Amaç, sınırlar ve başarı hedefi: `INTENT.md`. Plan ve durum: `PROGRESS.md`.
 
 ## Komutlar
 - Test: `pytest -q` (API anahtarı gerektirmez, ScriptedProvider kullanır)
-- Arayüz: `streamlit run app.py`
+- Kurulum ve başlatma: `python baslat.py`; ortam hazırsa `streamlit run app.py`
+- Yayın: uygulama internete açılmaz, kullanıcının bilgisayarında çalışır. Depo herkese açıktır; push'tan önce sır ve şirket verisi taranır
 - Ölçüm: `python -m triage_agent eval` (yaklaşık 40 dk, Ollama gerekir); beklenen cevaplar sonuca göre değiştirilmez
 - Mail denemesi: `python -m triage_agent mail-test` (gerçek mail gönderir)
 - Demo: `python -m triage_agent demo --scenario hepsi`
@@ -36,6 +37,7 @@ Amaç, sınırlar ve başarı hedefi: `INTENT.md`. Plan ve durum: `PROGRESS.md`.
 - `.env`, şifre, token, gerçek şirket logu repoya commit edilmez. Demo loglarındaki şifreler sahtedir.
 - Demo, test ve belgelerde müşteri/şirket adı, gerçek tablo adı, IP ya da e-posta kullanılmaz; örnekler genel finans/İK DWH'ı üzerinden yazılır.
 - Her değişiklikten sonra `pytest -q` geçmeli; yeni davranış için test ekle.
+- Kütüphane kullanmadan önce güncel belgesini oku. Değişiklikle birlikte README ve PROGRESS'i (ne, neden, ne ters gitti) güncelle.
 
 ## Sunucu / Airflow kuralları
 - Hedef Airflow, şirket içi sunucunun bir kopyası (üretim değil). Agent kullanıcının bilgisayarında

@@ -22,7 +22,10 @@ python baslat.py
 Komut sanal ortamı kurar, `.env` dosyasını oluşturur, modeli hazırlar (ilk seferde yaklaşık 4,7 GB indirir) ve arayüzü
 tarayıcıda açar. Demo modu örnek hatalarla gelir: **Hataları listele**, bir satır seç, **Teşhis et**.
 
-<!-- EKRAN -->
+![Demo modunda gerçek modelin ürettiği teşhis raporu](docs/teshis.png)
+
+Bu ekran demo modunda gerçek yerel modelle alındı ve düzeltilmedi. Agent hatanın satırını doğru gösteriyor, ama 1. çözüm adımı
+yanlış: doğru kolon `cost_center_code`. Öneriler uygulanmadan önce kontrol edilmelidir.
 
 <!-- VIDEO -->
 
@@ -186,7 +189,10 @@ task'ın son çalışmaları modele baştan veriliyor.
 - Düzeltmeler aynı 10 vakanın ilk sonuçlarına bakılarak yapıldı; ikinci puan bu yüzden iyimser olabilir.
 - Retry kararı ve kök neden birer vaka geriledi. Vakalar birer kez çalıştığı için bu fark rastlantı da olabilir, gerileme de.
 - Zayıf yerler: geçici üç hatanın üçünde de "yeniden dene" önerilmedi ve log nedeni göstermediğinde (`belirsiz`) model
-  "bilinmiyor" demek yerine tahmin etti. Bu yüzden son karar kullanıcıdadır.
+  "bilinmiyor" demek yerine tahmin etti.
+- Çözüm adımlarının doğruluğu puanlanmıyor; yanlış adım önerebildiği görüldü. Bu yüzden son karar kullanıcıdadır.
+
+![Arayüzdeki Değerlendirme sekmesi](docs/degerlendirme.png)
 
 Vaka bazında sonuçlar: [ilk ölçüm](eval/results/20261227-000748_qwen2.5-7b-16k.md),
 [ikinci ölçüm](eval/results/20261227-010849_qwen2.5-7b-16k.md).

@@ -2,7 +2,7 @@
 
 ## Durum (2026-12-27)
 
-**Teslim: 28 Aralık 2026.** Sıradaki iş: ekran görüntüleri ve G.
+**Teslim: 28 Aralık 2026.** Sıradaki iş: G.
 Her adım ayrı commit, öncesinde `pytest -q`.
 
 | | Adım | Durum |
@@ -12,7 +12,7 @@ Her adım ayrı commit, öncesinde `pytest -q`.
 | C | Demo senaryolarının genel finans/İK DWH'ına çevrilmesi, eski örnek adlarının temizliği, temiz git geçmişi | tamam |
 | D | Eval seti (10 sentetik vaka) ve `python -m triage_agent eval` | tamam; iki tam ölçüm yapıldı, ikincisinde hedef tuttu |
 | E | Ortak hazırlık ve maskeleme düzeltmesi, Streamlit arayüzü (yalnızca localhost), sonra Outlook maili | tamam; gerçek Airflow bağlantısı ve gerçek mail denendi |
-| F | README: Context / Action / Control, tek komut, eval özeti | ekran görüntüleri bekliyor |
+| F | README: Context / Action / Control, tek komut, eval özeti | tamam |
 | G | Video (HyperFrames ya da brag) | |
 
 Süre yetmezse önce otomatik izleme, sonra Trace sekmesindeki ayrıntılar kısılır; A-D ve temel arayüz kısılmaz.
@@ -56,6 +56,7 @@ Süre yetmezse önce otomatik izleme, sonra Trace sekmesindeki ayrıntılar kıs
 - **Ters giden:** gerçek modelle ekran kaydında testlerin görmediği üç kusur çıktı. Model önem derecesini "yüksek" (ü ile) yazınca
   arayüz "-", mail "Orta" gösteriyordu; raporların altında "None" yazısı vardı; uzun kategori adı kesiliyordu. Üçü de düzeltildi.
 - Aynı kayıtta model bellek hatasını (`calc_headcount`, SIGKILL) zaman aşımı sandı; gösterdiği log satırı doğruydu, yorumu yanlıştı.
+- README'deki ekranda model hatanın yerini doğru gösterdi ama çözümde yanlış kolonu önerdi. Ekran değiştirilmedi, README'de belirtildi.
 - **Çözülmeyen:** son çalışmalar verildiği hâlde model geçici hatalarda "yeniden dene" demiyor.
 
 ## Açık işler ve bilinen sınırlar
@@ -63,4 +64,5 @@ Süre yetmezse önce otomatik izleme, sonra Trace sekmesindeki ayrıntılar kıs
 - Yerel model yavaş: gerçek loglarda 6-21 dk ölçüldü.
 - Maskeleme tablo adı, SQL ve sunucu adlarını kapatmaz; mail alıcısı buna göre seçilmeli.
 - Outlook'a teslim edilen mailin karşıya ulaşması Outlook'un gönder/al işlemine bağlı.
+- Çözüm adımlarının doğruluğu ölçülmüyor; model yanlış adım önerebiliyor.
 - Eval vakaları sentetik ve her biri bir kez çalıştırılıyor. Düzeltmeler aynı vakalara bakılarak yapıldı; ikinci puan iyimser olabilir.

@@ -11,6 +11,7 @@ from .airflow_client import AirflowLike, TaskRef
 from .config import Settings
 from .memory import IncidentMemory, extract_error_signature
 from .providers import Provider, iter_json_objects
+from .redact import redact
 from .tools import SUBMIT_SCHEMA, Toolbox
 from .trace import Tracer
 
@@ -59,7 +60,7 @@ def _initial_message(ref: TaskRef, ti: dict[str, Any], tail: str) -> str:
         "duration_s": ti.get("duration"), "hostname": ti.get("hostname"), "pool": ti.get("pool"),
     }
     return (
-        "Hata alan task:\n```json\n" + json.dumps(info, ensure_ascii=False, indent=1, default=str) + "\n```\n\n"
+        "Hata alan task:\n```json\n" + redact(json.dumps(info, ensure_ascii=False, indent=1, default=str)) + "\n```\n\n"
         "Logun son kısmı:\n```\n" + tail + "\n```\n\nTeşhis et."
     )
 

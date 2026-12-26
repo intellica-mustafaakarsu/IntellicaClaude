@@ -150,3 +150,25 @@ def test_model_never_calls_tools(env):
 
     r = triage(mock.ref_for("bellek"), mock, mem, Silent([]), s)
     assert r.diagnosis["category"] == "bilinmiyor"
+
+
+def test_task_info_and_tool_errors_are_redacted(env):
+    """Log dışındaki metinler de (task bilgisi, araç hatası) maskelenmeden modele gitmemeli."""
+    s, mock, mem = env
+    ref = mock.ref_for("eksik_kolon")
+
+    class Leaky:
+        def __getattr__(self, name):
+            return getattr(mock, name)
+
+        def get_task_instance(self, r):
+            return {**mock.get_task_instance(r), "hostname": "postgresql://etl:Ornek!Sifre1@db"}
+
+        def get_dag_source(self, dag_id):
+            raise RuntimeError("bağlanamadı: postgresql://etl:Ornek!Sifre1@db/dwh")
+
+    prov = ScriptedProvider([[("get_dag_source", {})], [("submit_diagnosis", DIAG)]])
+    triage(ref, Leaky(), mem, prov, s)
+    out = prov.seen_tool_results[0][1]
+    assert out.startswith("Araç hatası") and "etl:***@db" in out
+    assert "etl:***@db" in prov.user and "Ornek!Sifre1" not in prov.user + out

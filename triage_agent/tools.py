@@ -161,7 +161,7 @@ class Toolbox:
         try:
             result = fn(args)
         except Exception as e:  # araç hatası agent'a geri bildirilir, döngü kırılmaz
-            return f"Araç hatası ({type(e).__name__}): {e}"
+            return redact(f"Araç hatası ({type(e).__name__}): {e}")[: self.max_chars]
         text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, indent=1, default=str)
         text = redact(text)
         if len(text) > self.max_chars:

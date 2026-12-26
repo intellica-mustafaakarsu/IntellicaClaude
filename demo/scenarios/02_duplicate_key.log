@@ -1,0 +1,18 @@
+[2026-12-13, 03:09:11 UTC] {local_task_job_runner.py:123} INFO - ▶ ::group::Pre task execution logs
+[2026-12-13, 03:09:11 UTC] {taskinstance.py:2613} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: daily_finance_load.load_ods_invoices scheduled__2026-12-12T03:00:00+00:00 [queued]>
+[2026-12-13, 03:09:11 UTC] {taskinstance.py:2866} INFO - Starting attempt 2 of 2
+[2026-12-13, 03:09:11 UTC] {taskinstance.py:2889} INFO - Executing <Task(SQLExecuteQueryOperator): load_ods_invoices> on 2026-12-12 03:00:00+00:00
+[2026-12-13, 03:09:11 UTC] {standard_task_runner.py:104} INFO - Running: ['airflow', 'tasks', 'run', 'daily_finance_load', 'load_ods_invoices', 'scheduled__2026-12-12T03:00:00+00:00', '--job-id', '58213', '--raw', '--subdir', 'DAGS_FOLDER/daily_finance_load.py']
+[2026-12-13, 03:09:11 UTC] {task_command.py:467} INFO - Running <TaskInstance: daily_finance_load.load_ods_invoices scheduled__2026-12-12T03:00:00+00:00 [running]> on host airflow-worker-2
+[2026-12-13, 03:09:11 UTC] {local_task_job_runner.py:123} INFO - ◀ ::endgroup::
+[2026-12-13, 03:09:11 UTC] {base.py:84} INFO - Using connection ID 'postgres_dwh' for task execution.
+[2026-12-13, 03:09:11 UTC] {sql.py:203} INFO - Connection string: postgresql://etl_user:Ornek!Sifre1@192.0.2.15:5432/dwh
+[2026-12-13, 03:09:11 UTC] {sql.py:276} INFO - Executing: INSERT INTO ods.invoices (invoice_id, vendor_id, invoice_date, status_code, description, source_updated_at) SELECT invoice_id, vendor_id, invoice_date, status_code, description, updated_at FROM stg.invoices WHERE updated_at >= '2026-12-12' AND updated_at < '2026-12-13';
+[2026-12-13, 03:09:14 UTC] {taskinstance.py:3313} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.11/site-packages/airflow/providers/common/sql/hooks/sql.py", line 471, in _run_command
+    cur.execute(sql_statement)
+psycopg2.errors.UniqueViolation: duplicate key value violates unique constraint "invoices_pkey"
+DETAIL:  Key (invoice_id)=(48213) already exists.
+[2026-12-13, 03:09:14 UTC] {taskinstance.py:1226} INFO - Marking task as FAILED. dag_id=daily_finance_load, task_id=load_ods_invoices, run_id=scheduled__2026-12-12T03:00:00+00:00
+[2026-12-13, 03:09:14 UTC] {local_task_job_runner.py:243} INFO - Task exited with return code 1

@@ -1,0 +1,69 @@
+{
+ "name": "eksik_kaynak_dosya",
+ "description": "Beklenen günlük dosya gelmemiş, sensor süresi dolmuş",
+ "log_file": "07_eksik_kaynak_dosya.log",
+ "dag_source_file": "finance_file_import.py",
+ "task": {
+  "dag_id": "finance_file_import",
+  "task_id": "wait_for_bank_file",
+  "run_id": "scheduled__2026-12-12T03:00:00+00:00",
+  "try_number": 1,
+  "operator": "FileSensor",
+  "start_date": "2026-12-13T04:00:00+00:00",
+  "end_date": "2026-12-13T05:00:02+00:00",
+  "duration": 3602.0,
+  "hostname": "airflow-worker-1",
+  "pool": "default_pool"
+ },
+ "history": [
+  {
+   "run_id": "scheduled__2026-12-12T03:00:00+00:00",
+   "state": "failed",
+   "start_date": "2026-12-13T04:00:00",
+   "duration_s": 3602.0,
+   "try_number": 1
+  },
+  {
+   "run_id": "scheduled__2026-12-11T03:00:00+00:00",
+   "state": "success",
+   "start_date": "2026-12-12T04:00:00",
+   "duration_s": 310.0,
+   "try_number": 1
+  },
+  {
+   "run_id": "scheduled__2026-12-10T03:00:00+00:00",
+   "state": "success",
+   "start_date": "2026-12-11T04:00:00",
+   "duration_s": 316.2,
+   "try_number": 1
+  },
+  {
+   "run_id": "scheduled__2026-12-09T03:00:00+00:00",
+   "state": "success",
+   "start_date": "2026-12-10T04:00:00",
+   "duration_s": 322.4,
+   "try_number": 1
+  },
+  {
+   "run_id": "scheduled__2026-12-08T03:00:00+00:00",
+   "state": "success",
+   "start_date": "2026-12-09T04:00:00",
+   "duration_s": 328.6,
+   "try_number": 1
+  },
+  {
+   "run_id": "scheduled__2026-12-07T03:00:00+00:00",
+   "state": "success",
+   "start_date": "2026-12-08T04:00:00",
+   "duration_s": 334.8,
+   "try_number": 1
+  },
+  {
+   "run_id": "scheduled__2026-12-06T03:00:00+00:00",
+   "state": "success",
+   "start_date": "2026-12-07T04:00:00",
+   "duration_s": 341.0,
+   "try_number": 1
+  }
+ ]
+}

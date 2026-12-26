@@ -1,0 +1,17 @@
+[2026-12-13, 05:05:00 UTC] {local_task_job_runner.py:123} INFO - ▶ ::group::Pre task execution logs
+[2026-12-13, 05:05:00 UTC] {taskinstance.py:2613} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: finance_file_import.load_bank_statement scheduled__2026-12-12T03:00:00+00:00 [queued]>
+[2026-12-13, 05:05:00 UTC] {taskinstance.py:2866} INFO - Starting attempt 1 of 2
+[2026-12-13, 05:05:00 UTC] {taskinstance.py:2889} INFO - Executing <Task(SQLExecuteQueryOperator): load_bank_statement> on 2026-12-12 03:00:00+00:00
+[2026-12-13, 05:05:00 UTC] {task_command.py:467} INFO - Running <TaskInstance: finance_file_import.load_bank_statement scheduled__2026-12-12T03:00:00+00:00 [running]> on host airflow-worker-2
+[2026-12-13, 05:05:00 UTC] {local_task_job_runner.py:123} INFO - ◀ ::endgroup::
+[2026-12-13, 05:05:00 UTC] {base.py:84} INFO - Using connection ID 'postgres_dwh' for task execution.
+[2026-12-13, 05:05:00 UTC] {sql.py:276} INFO - Executing: INSERT INTO ods.bank_statement (line_id, account_no, amount) SELECT line_id, account_no, amount::numeric FROM stg.bank_statement_raw WHERE file_date = '2026-12-12';
+[2026-12-13, 05:05:00 UTC] {logging_mixin.py:188} WARNING - stg.bank_statement_raw: 3 satırda beklenmeyen değer olabilir
+[2026-12-13, 05:05:02 UTC] {taskinstance.py:3313} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.11/site-packages/airflow/providers/common/sql/hooks/sql.py", line 471, in _run_command
+    cur.execute(sql_statement)
+psycopg2.errors.InvalidTextRepresentation: invalid input syntax for type numeric: "N/A"
+
+[2026-12-13, 05:05:02 UTC] {taskinstance.py:1226} INFO - Marking task as FAILED. dag_id=finance_file_import, task_id=load_bank_statement, run_id=scheduled__2026-12-12T03:00:00+00:00
+[2026-12-13, 05:05:02 UTC] {local_task_job_runner.py:243} INFO - Task exited with return code 1

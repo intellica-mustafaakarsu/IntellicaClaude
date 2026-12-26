@@ -1,0 +1,17 @@
+[2026-12-13, 03:50:00 UTC] {local_task_job_runner.py:123} INFO - ▶ ::group::Pre task execution logs
+[2026-12-13, 03:50:00 UTC] {taskinstance.py:2613} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: hr_daily_load.export_headcount_report scheduled__2026-12-12T03:00:00+00:00 [queued]>
+[2026-12-13, 03:50:00 UTC] {taskinstance.py:2866} INFO - Starting attempt 1 of 2
+[2026-12-13, 03:50:00 UTC] {taskinstance.py:2889} INFO - Executing <Task(BashOperator): export_headcount_report> on 2026-12-12 03:00:00+00:00
+[2026-12-13, 03:50:00 UTC] {task_command.py:467} INFO - Running <TaskInstance: hr_daily_load.export_headcount_report scheduled__2026-12-12T03:00:00+00:00 [running]> on host airflow-worker-1
+[2026-12-13, 03:50:00 UTC] {local_task_job_runner.py:123} INFO - ◀ ::endgroup::
+[2026-12-13, 03:50:00 UTC] {subprocess.py:75} INFO - Running command: ['/usr/bin/bash', '-c', '/opt/scripts/export_report.sh headcount']
+[2026-12-13, 03:50:00 UTC] {subprocess.py:86} INFO - Output:
+[2026-12-13, 03:50:00 UTC] {subprocess.py:93} INFO - export started
+[2026-12-13, 03:50:07 UTC] {subprocess.py:97} INFO - Command exited with return code 3
+[2026-12-13, 03:50:07 UTC] {taskinstance.py:3313} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.11/site-packages/airflow/operators/bash.py", line 276, in execute
+    raise AirflowException(
+airflow.exceptions.AirflowException: Bash command failed. The command returned a non-zero exit code 3.
+[2026-12-13, 03:50:07 UTC] {taskinstance.py:1226} INFO - Marking task as FAILED. dag_id=hr_daily_load, task_id=export_headcount_report, run_id=scheduled__2026-12-12T03:00:00+00:00
+[2026-12-13, 03:50:07 UTC] {local_task_job_runner.py:243} INFO - Task exited with return code 1

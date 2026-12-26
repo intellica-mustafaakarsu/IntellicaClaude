@@ -1,0 +1,16 @@
+[2026-12-13, 03:31:10 UTC] {local_task_job_runner.py:123} INFO - ▶ ::group::Pre task execution logs
+[2026-12-13, 03:31:10 UTC] {taskinstance.py:2613} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: hr_daily_load.load_payroll scheduled__2026-12-12T03:00:00+00:00 [queued]>
+[2026-12-13, 03:31:10 UTC] {taskinstance.py:2866} INFO - Starting attempt 1 of 2
+[2026-12-13, 03:31:10 UTC] {taskinstance.py:2889} INFO - Executing <Task(SQLExecuteQueryOperator): load_payroll> on 2026-12-12 03:00:00+00:00
+[2026-12-13, 03:31:10 UTC] {task_command.py:467} INFO - Running <TaskInstance: hr_daily_load.load_payroll scheduled__2026-12-12T03:00:00+00:00 [running]> on host airflow-worker-1
+[2026-12-13, 03:31:10 UTC] {local_task_job_runner.py:123} INFO - ◀ ::endgroup::
+[2026-12-13, 03:31:10 UTC] {base.py:84} INFO - Using connection ID 'postgres_dwh' for task execution.
+[2026-12-13, 03:31:10 UTC] {sql.py:276} INFO - Executing: INSERT INTO dwh.fact_payroll (employee_id, period, gross_amount) SELECT employee_id, period, gross_amount FROM hr.payroll_v2 WHERE period = '2026-12';
+[2026-12-13, 03:31:11 UTC] {taskinstance.py:3313} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.11/site-packages/airflow/providers/common/sql/hooks/sql.py", line 471, in _run_command
+    cur.execute(sql_statement)
+psycopg2.errors.InsufficientPrivilege: permission denied for table payroll_v2
+
+[2026-12-13, 03:31:11 UTC] {taskinstance.py:1226} INFO - Marking task as FAILED. dag_id=hr_daily_load, task_id=load_payroll, run_id=scheduled__2026-12-12T03:00:00+00:00
+[2026-12-13, 03:31:11 UTC] {local_task_job_runner.py:243} INFO - Task exited with return code 1

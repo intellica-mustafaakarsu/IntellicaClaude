@@ -1,0 +1,25 @@
+[2026-12-13, 04:00:00 UTC] {local_task_job_runner.py:123} INFO - ▶ ::group::Pre task execution logs
+[2026-12-13, 04:00:00 UTC] {taskinstance.py:2613} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: finance_file_import.wait_for_bank_file scheduled__2026-12-12T03:00:00+00:00 [queued]>
+[2026-12-13, 04:00:00 UTC] {taskinstance.py:2866} INFO - Starting attempt 1 of 2
+[2026-12-13, 04:00:00 UTC] {taskinstance.py:2889} INFO - Executing <Task(FileSensor): wait_for_bank_file> on 2026-12-12 03:00:00+00:00
+[2026-12-13, 04:00:00 UTC] {task_command.py:467} INFO - Running <TaskInstance: finance_file_import.wait_for_bank_file scheduled__2026-12-12T03:00:00+00:00 [running]> on host airflow-worker-1
+[2026-12-13, 04:00:00 UTC] {local_task_job_runner.py:123} INFO - ◀ ::endgroup::
+[2026-12-13, 04:00:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 04:05:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 04:10:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 04:15:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 04:20:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 04:25:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 04:30:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 04:35:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 04:40:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 04:45:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 04:50:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 04:55:00 UTC] {filesystem.py:66} INFO - Poking for file /data/inbox/bank_statement_20261212.csv
+[2026-12-13, 05:00:02 UTC] {taskinstance.py:3313} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.11/site-packages/airflow/sensors/base.py", line 293, in execute
+    raise AirflowSensorTimeout(message)
+airflow.exceptions.AirflowSensorTimeout: Sensor has timed out; run duration of 3600.4 seconds exceeds the specified timeout of 3600.0.
+[2026-12-13, 05:00:02 UTC] {taskinstance.py:1226} INFO - Marking task as FAILED. dag_id=finance_file_import, task_id=wait_for_bank_file, run_id=scheduled__2026-12-12T03:00:00+00:00
+[2026-12-13, 05:00:02 UTC] {local_task_job_runner.py:243} INFO - Task exited with return code 1

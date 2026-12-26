@@ -10,6 +10,7 @@
   python -m triage_agent watch                 # sürekli izleme (opsiyonel)
   python -m triage_agent resolve 12 "Kaynak tabloya kolon eklenmişti, mapping güncellendi"
   python -m triage_agent history
+  python -m triage_agent eval                  # 10 sentetik vakada ölç: puan, süre, token
 """
 from __future__ import annotations
 
@@ -152,6 +153,17 @@ def cmd_history(a, s: Settings) -> None:
         print(f"#{r['id']:<4} {r['created_at'][:16]}  {r['dag_id']}.{r['task_id']}  [{r['category']}/{r['severity']}]  {r['summary']}{note}")
 
 
+def cmd_eval(a, s: Settings) -> None:
+    from .evaluation import run_eval, to_table
+
+    try:
+        report = run_eval(s, lambda: _provider(s), only=a.vaka)
+    except ValueError as e:
+        sys.exit(str(e))
+    print("\n" + to_table(report))
+    print(f"Kaydedildi: eval/results/{report['dosya']}.json ve .md")
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="triage_agent", description="Airflow hata teşhis agent'ı")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -195,6 +207,10 @@ def main(argv: list[str] | None = None) -> None:
     h = sub.add_parser("history", help="Son teşhisleri listele")
     h.add_argument("--limit", type=int, default=20)
     h.set_defaults(fn=cmd_history)
+
+    ev = sub.add_parser("eval", help="Sentetik vakalarda agent'ı ölç (puan, süre, token)")
+    ev.add_argument("--vaka", action="append", help="yalnızca bu vaka (birden çok kez verilebilir)")
+    ev.set_defaults(fn=cmd_eval)
 
     for stream in (sys.stdout, sys.stderr):  # Windows konsolunda emoji/Türkçe karakter hatasını önle
         try:

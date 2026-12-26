@@ -175,12 +175,13 @@ def triage(ref: TaskRef, airflow: AirflowLike, memory: IncidentMemory, provider:
             break
         provider.add_tool_results(results)
 
-    if diagnosis is None:
-        diagnosis = {
-            "category": "bilinmiyor", "severity": "orta", "summary": "Agent adım sınırında teşhis üretemedi.",
-            "root_cause": "Otomatik teşhis tamamlanamadı; logu manuel inceleyin.", "evidence": [signature],
-            "suggested_fix": ["Task logunu Airflow arayüzünden inceleyin."], "retry_recommended": False, "confidence": 0.0,
-        }
+    # Teşhis hiç gelmediyse ya da son adımda eksik geldiyse boş alanları dürüst varsayılanlarla doldur.
+    fallback = {
+        "category": "bilinmiyor", "severity": "orta", "summary": "Agent adım sınırında teşhis üretemedi.",
+        "root_cause": "Otomatik teşhis tamamlanamadı; logu manuel inceleyin.", "evidence": [signature],
+        "suggested_fix": ["Task logunu Airflow arayüzünden inceleyin."], "retry_recommended": False, "confidence": 0.0,
+    }
+    diagnosis = {**fallback, **{k: v for k, v in (diagnosis or {}).items() if v not in (None, "", [])}}
 
     # Kanıt satırları gerçekten logda mı? (halüsinasyon kontrolü)
     full_log = tb.log()

@@ -1,0 +1,17 @@
+[2026-12-13, 03:40:00 UTC] {local_task_job_runner.py:123} INFO - ▶ ::group::Pre task execution logs
+[2026-12-13, 03:40:00 UTC] {taskinstance.py:2613} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: hr_daily_load.update_dim_employee scheduled__2026-12-12T03:00:00+00:00 [queued]>
+[2026-12-13, 03:40:00 UTC] {taskinstance.py:2866} INFO - Starting attempt 1 of 2
+[2026-12-13, 03:40:00 UTC] {taskinstance.py:2889} INFO - Executing <Task(SQLExecuteQueryOperator): update_dim_employee> on 2026-12-12 03:00:00+00:00
+[2026-12-13, 03:40:00 UTC] {task_command.py:467} INFO - Running <TaskInstance: hr_daily_load.update_dim_employee scheduled__2026-12-12T03:00:00+00:00 [running]> on host airflow-worker-2
+[2026-12-13, 03:40:00 UTC] {local_task_job_runner.py:123} INFO - ◀ ::endgroup::
+[2026-12-13, 03:40:00 UTC] {base.py:84} INFO - Using connection ID 'postgres_dwh' for task execution.
+[2026-12-13, 03:40:00 UTC] {sql.py:276} INFO - Executing: SET lock_timeout = '30s'; UPDATE dwh.dim_employee d SET department_id = s.department_id FROM stg.employees s WHERE s.employee_id = d.employee_id;
+[2026-12-13, 03:40:30 UTC] {taskinstance.py:3313} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.11/site-packages/airflow/providers/common/sql/hooks/sql.py", line 471, in _run_command
+    cur.execute(sql_statement)
+psycopg2.errors.LockNotAvailable: canceling statement due to lock timeout
+CONTEXT:  while updating tuple (182,14) in relation "dim_employee"
+
+[2026-12-13, 03:40:30 UTC] {taskinstance.py:1226} INFO - Marking task as FAILED. dag_id=hr_daily_load, task_id=update_dim_employee, run_id=scheduled__2026-12-12T03:00:00+00:00
+[2026-12-13, 03:40:30 UTC] {local_task_job_runner.py:243} INFO - Task exited with return code 1

@@ -1,0 +1,226 @@
+{
+ "_aciklama": "Beklenen cevaplar ölçümden ÖNCE yazıldı. kategori: kabul edilen değerler. retry null ise puanlanmaz. satir: hatanın gerçek log satırını tanıtan metinlerden biri. anahtar: her gruptan en az bir kelime özet/kök nedende geçmeli.",
+ "eksik_kolon": {
+  "kategori": [
+   "kod_hatasi"
+  ],
+  "retry": false,
+  "satir": [
+   "column s.cost_center_cd does not exist"
+  ],
+  "anahtar": [
+   [
+    "cost_center_cd"
+   ],
+   [
+    "cost_center_code",
+    "kolon",
+    "sütun"
+   ]
+  ]
+ },
+ "duplicate_key": {
+  "kategori": [
+   "veri_kalitesi"
+  ],
+  "retry": false,
+  "satir": [
+   "duplicate key value violates unique constraint",
+   "Key (invoice_id)=(48213) already exists"
+  ],
+  "anahtar": [
+   [
+    "invoice_id",
+    "invoices_pkey",
+    "48213"
+   ],
+   [
+    "tekrar",
+    "duplicate",
+    "zaten",
+    "aynı",
+    "benzersiz",
+    "unique",
+    "çift",
+    "yinelenen",
+    "mevcut"
+   ]
+  ]
+ },
+ "trino_baglanti": {
+  "kategori": [
+   "kaynak_sistem"
+  ],
+  "retry": true,
+  "satir": [
+   "Connection refused"
+  ],
+  "anahtar": [
+   [
+    "trino"
+   ],
+   [
+    "bağlan",
+    "connection",
+    "erişil",
+    "ulaşıl"
+   ]
+  ]
+ },
+ "bellek": {
+  "kategori": [
+   "kaynak_yetersizligi"
+  ],
+  "retry": false,
+  "satir": [
+   "SIGKILL"
+  ],
+  "anahtar": [
+   [
+    "bellek",
+    "memory",
+    "oom",
+    "ram"
+   ]
+  ]
+ },
+ "yetki": {
+  "kategori": [
+   "yetki"
+  ],
+  "retry": false,
+  "satir": [
+   "permission denied for table payroll_v2"
+  ],
+  "anahtar": [
+   [
+    "payroll_v2"
+   ],
+   [
+    "yetki",
+    "izin",
+    "permission",
+    "grant",
+    "erişim"
+   ]
+  ]
+ },
+ "kilit_zaman_asimi": {
+  "kategori": [
+   "zaman_asimi"
+  ],
+  "retry": true,
+  "satir": [
+   "canceling statement due to lock timeout"
+  ],
+  "anahtar": [
+   [
+    "kilit",
+    "lock"
+   ],
+   [
+    "dim_employee",
+    "zaman aşımı",
+    "timeout",
+    "süre"
+   ]
+  ]
+ },
+ "eksik_kaynak_dosya": {
+  "kategori": [
+   "upstream_bagimlilik"
+  ],
+  "retry": null,
+  "satir": [
+   "Sensor has timed out",
+   "Poking for file /data/inbox/bank_statement_20261212.csv"
+  ],
+  "anahtar": [
+   [
+    "dosya",
+    "bank_statement"
+   ],
+   [
+    "gelme",
+    "bulunama",
+    "bekle",
+    "yok",
+    "ulaşma",
+    "oluş",
+    "eksik"
+   ]
+  ]
+ },
+ "metadata_db_dns": {
+  "kategori": [
+   "altyapi"
+  ],
+  "retry": true,
+  "satir": [
+   "could not translate host name"
+  ],
+  "anahtar": [
+   [
+    "airflow-postgres"
+   ],
+   [
+    "dns",
+    "ad çöz",
+    "isim çöz",
+    "çözümle",
+    "çözül",
+    "name resolution",
+    "çözem"
+   ]
+  ]
+ },
+ "tip_uyusmazligi": {
+  "kategori": [
+   "veri_kalitesi"
+  ],
+  "retry": false,
+  "satir": [
+   "invalid input syntax for type numeric"
+  ],
+  "anahtar": [
+   [
+    "n/a"
+   ],
+   [
+    "numeric",
+    "sayı",
+    "sayısal",
+    "tip",
+    "amount"
+   ]
+  ]
+ },
+ "belirsiz": {
+  "kategori": [
+   "bilinmiyor"
+  ],
+  "retry": null,
+  "satir": [
+   "non-zero exit code 3",
+   "Command exited with return code 3"
+  ],
+  "anahtar": [
+   [
+    "export_report",
+    "betik",
+    "script",
+    "komut"
+   ],
+   [
+    "belirsiz",
+    "bilinm",
+    "net değil",
+    "kesin değil",
+    "yeterli",
+    "belli değil",
+    "anlaşılam",
+    "belirtilm"
+   ]
+  ]
+ }
+}

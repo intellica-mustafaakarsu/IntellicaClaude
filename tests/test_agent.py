@@ -172,3 +172,11 @@ def test_task_info_and_tool_errors_are_redacted(env):
     out = prov.seen_tool_results[0][1]
     assert out.startswith("Araç hatası") and "etl:***@db" in out
     assert "etl:***@db" in prov.user and "Ornek!Sifre1" not in prov.user + out
+
+
+def test_incomplete_final_diagnosis_gets_defaults(env):
+    s, mock, mem = env
+    s.max_steps = 1
+    r = triage(mock.ref_for("bellek"), mock, mem, ScriptedProvider([[("submit_diagnosis", {"category": "yetki", "root_cause": ""})]]), s)
+    assert r.diagnosis["category"] == "yetki" and r.diagnosis["confidence"] == 0.0
+    assert "manuel" in r.diagnosis["root_cause"] and r.diagnosis["evidence"]

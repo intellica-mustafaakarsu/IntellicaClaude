@@ -1,0 +1,9 @@
+[server]
+# Şirket logları görünür: yalnızca bu bilgisayardan erişilsin.
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"

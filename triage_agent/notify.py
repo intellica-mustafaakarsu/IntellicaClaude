@@ -1,4 +1,4 @@
-"""Teşhisi kanallara gönderir: console, file (markdown rapor), teams, slack."""
+"""Teşhisi kanallara gönderir: console, file (markdown rapor), teams, slack, outlook."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -7,6 +7,7 @@ import requests
 
 from .agent import TriageResult
 from .config import Settings
+from .mail import send_summary
 
 _SEV_ICON = {"dusuk": "🟢", "orta": "🟡", "yuksek": "🟠", "kritik": "🔴"}
 
@@ -95,6 +96,7 @@ def _slack(url: str, md: str) -> None:
 
 
 def send(r: TriageResult, settings: Settings) -> list[str]:
+    """Tek teşhisi, hata başına mesaj atan kanallara gönderir. Outlook burada yok: bkz. send_all."""
     md = to_markdown(r, settings.airflow_url)
     done = []
     for ch in settings.notify_channels:
@@ -115,4 +117,17 @@ def send(r: TriageResult, settings: Settings) -> list[str]:
             done.append(ch)
         except Exception as e:  # bildirim hatası teşhisi bozmasın
             print(f"[uyarı] {ch} bildirimi gönderilemedi: {e}")
+    return done
+
+
+def send_all(results: list[TriageResult], settings: Settings) -> list[str]:
+    """Bir taramanın tüm teşhislerini gönderir. Outlook kanalı hepsini tek özet mailde toplar."""
+    done = [d for r in results for d in send(r, settings)]
+    if results and "outlook" in settings.notify_channels:
+        try:
+            send_summary(results, settings)
+            print("[outlook] Özet mail Outlook'a teslim edildi.")
+            done.append("outlook")
+        except Exception as e:  # diğer kanallar etkilenmesin
+            print(f"[uyarı] outlook bildirimi gönderilemedi: {e}")
     return done

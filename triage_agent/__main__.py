@@ -10,6 +10,7 @@
   python -m triage_agent watch                 # sürekli izleme (opsiyonel)
   python -m triage_agent resolve 12 "Kaynak tabloya kolon eklenmişti, mapping güncellendi"
   python -m triage_agent history
+  python -m triage_agent mail-test             # Outlook ile örnek bir mail gönder
   python -m triage_agent eval                  # 10 sentetik vakada ölç: puan, süre, token
 """
 from __future__ import annotations
@@ -18,26 +19,22 @@ import argparse
 import sys
 import time
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 from .agent import triage
 from .airflow_client import AirflowClient, MockAirflowClient, TaskRef
 from .config import Settings
 from .credentials import delete_password, get_password, save_password
 from .memory import IncidentMemory
-from .notify import send
-from .providers import make_provider
-
-DEMO_DIR = Path(__file__).resolve().parent.parent / "demo" / "scenarios"
+from .mail import MailError, send_test
+from .notify import send, send_all
+from .service import DEMO_DIR, ServiceError, make_llm
 
 
 def _provider(s: Settings):
-    import os
-
-    key = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}.get(s.llm_provider)
-    if key and not os.environ.get(key):
-        sys.exit(f"{key} tanımlı değil. .env dosyasına ekleyin (bkz. .env.example).")
-    return make_provider(s.llm_provider, s.llm_model, s.llm_max_tokens, s.llm_base_url)
+    try:
+        return make_llm(s)
+    except ServiceError as e:
+        sys.exit(str(e))
 
 
 def _require_user(s: Settings) -> None:
@@ -107,8 +104,7 @@ def cmd_triage(a, s: Settings) -> None:
     else:
         sys.exit("--son, --sec N ya da --dag/--run/--task verin.")
     print(f"▶ Teşhis: {ref.dag_id}.{ref.task_id} ({ref.run_id}, deneme {ref.try_number})")
-    r = triage(ref, af, IncidentMemory(s.db_path), provider, s, force=a.force)
-    send(r, s)
+    send_all([triage(ref, af, IncidentMemory(s.db_path), provider, s, force=a.force)], s)
 
 
 def cmd_watch(a, s: Settings) -> None:
@@ -120,15 +116,17 @@ def cmd_watch(a, s: Settings) -> None:
     print(f"İzleniyor: {s.airflow_url} (her {s.poll_seconds} sn). Durdurmak için Ctrl+C.")
     while True:
         try:
+            results = []
             for ref in af.list_failed_task_instances(since):
                 if ref.key() in seen:
                     continue
                 seen.add(ref.key())
                 print(f"✖ Hata yakalandı: {ref.key()}")
                 try:
-                    send(triage(ref, af, mem, _provider(s), s), s)
+                    results.append(triage(ref, af, mem, _provider(s), s))
                 except Exception as e:
                     print(f"[hata] teşhis başarısız: {e}")
+            send_all(results, s)
             since = datetime.now(timezone.utc) - timedelta(minutes=10)
         except Exception as e:
             print(f"[hata] Airflow'a ulaşılamadı: {e}")
@@ -151,6 +149,14 @@ def cmd_history(a, s: Settings) -> None:
     for r in rows:
         note = f"  ✔ {r['resolution_note']}" if r["resolution_note"] else ""
         print(f"#{r['id']:<4} {r['created_at'][:16]}  {r['dag_id']}.{r['task_id']}  [{r['category']}/{r['severity']}]  {r['summary']}{note}")
+
+
+def cmd_mail_test(a, s: Settings) -> None:
+    try:
+        send_test(s)
+    except MailError as e:
+        sys.exit(f"Mail gönderilemedi: {e}")
+    print("Test maili Outlook'a teslim edildi. Gelen kutusunu (gelmediyse Outlook'un Giden Kutusu'nu) kontrol edin.")
 
 
 def cmd_eval(a, s: Settings) -> None:
@@ -207,6 +213,9 @@ def main(argv: list[str] | None = None) -> None:
     h = sub.add_parser("history", help="Son teşhisleri listele")
     h.add_argument("--limit", type=int, default=20)
     h.set_defaults(fn=cmd_history)
+
+    mt = sub.add_parser("mail-test", help="Outlook ile demo verisinden bir test maili gönder")
+    mt.set_defaults(fn=cmd_mail_test)
 
     ev = sub.add_parser("eval", help="Sentetik vakalarda agent'ı ölç (puan, süre, token)")
     ev.add_argument("--vaka", action="append", help="yalnızca bu vaka (birden çok kez verilebilir)")

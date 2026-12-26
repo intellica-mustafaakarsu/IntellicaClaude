@@ -48,7 +48,7 @@ class Settings:
     airflow_url: str = field(default_factory=lambda: _env("AIRFLOW_URL", "http://localhost:8080"))
     airflow_api_version: str = field(default_factory=lambda: _env("AIRFLOW_API_VERSION", "v1"))  # v1 = Airflow 2.x, v2 = Airflow 3.x
     airflow_user: str = field(default_factory=lambda: _env("AIRFLOW_USER"))
-    # Şifre .env'de tutulmaz; triage_agent/secrets.py şifre kasasından okur.
+    # Şifre .env'de tutulmaz; triage_agent/credentials.py şifre kasasından okur.
     airflow_verify_ssl: bool = field(default_factory=lambda: _env("AIRFLOW_VERIFY_SSL", "true").lower() == "true")
 
     # Agent sınırları (harness)
@@ -63,6 +63,8 @@ class Settings:
     )
     teams_webhook_url: str = field(default_factory=lambda: _env("TEAMS_WEBHOOK_URL"))
     slack_webhook_url: str = field(default_factory=lambda: _env("SLACK_WEBHOOK_URL"))
+    mail_to: str = field(default_factory=lambda: _env("MAIL_TO"))
+    mail_include_log: bool = field(default_factory=lambda: _env("MAIL_INCLUDE_LOG", "false").lower() == "true")
 
     # Dosyalar
     data_dir: Path = field(default_factory=lambda: Path(_env("TRIAGE_DATA_DIR", "./triage_data")))

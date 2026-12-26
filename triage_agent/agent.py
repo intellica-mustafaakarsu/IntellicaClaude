@@ -51,6 +51,7 @@ class TriageResult:
     reused_from: int | None = None
     trace: dict[str, Any] = field(default_factory=dict)
     task_info: dict[str, Any] = field(default_factory=dict)
+    log_tail: str = ""  # maskelenmiş; mail eki için
 
 
 def _initial_message(ref: TaskRef, ti: dict[str, Any], tail: str) -> str:
@@ -106,6 +107,7 @@ def triage(ref: TaskRef, airflow: AirflowLike, memory: IncidentMemory, provider:
     except Exception:
         ti = {}
     signature = extract_error_signature(tb.log())
+    tail = tb.log_tail(settings.log_tail_lines)
 
     # Harness: aynı hata kısa süre önce teşhis edildiyse LLM'e gitme.
     if not force:
@@ -114,10 +116,11 @@ def triage(ref: TaskRef, airflow: AirflowLike, memory: IncidentMemory, provider:
             diag = json.loads(dup["diagnosis_json"])
             diag["summary"] = "[TEKRAR] " + diag.get("summary", "")
             return TriageResult(ref, diag, signature, reused_from=dup["id"], task_info=ti,
+                                log_tail=tail,
                                 trace={"not": f"{settings.dedup_hours} saat içinde aynı hata; #{dup['id']} teşhisi kullanıldı"})
 
     tracer = Tracer(settings.data_dir / "traces", {"task": ref.key(), "signature": signature})
-    provider.start(SYSTEM_PROMPT, _initial_message(ref, ti, tb.log_tail(settings.log_tail_lines)))
+    provider.start(SYSTEM_PROMPT, _initial_message(ref, ti, tail))
 
     diagnosis: dict[str, Any] | None = None
     max_input_tokens = 0
@@ -203,4 +206,5 @@ def triage(ref: TaskRef, airflow: AirflowLike, memory: IncidentMemory, provider:
     tracer.event("diagnosis", diagnosis=diagnosis)
     incident_id = memory.save(ref.dag_id, ref.task_id, ref.run_id, ref.try_number, signature, diagnosis)
     tracer.event("end", incident_id=incident_id, **tracer.summary())
-    return TriageResult(ref, diagnosis, signature, incident_id=incident_id, trace=tracer.summary(), task_info=ti)
+    return TriageResult(ref, diagnosis, signature, incident_id=incident_id, trace=tracer.summary(), task_info=ti,
+                        log_tail=tail)

@@ -48,18 +48,25 @@ def delete_password(user: str, url: str) -> None:
         print("Kayıtlı şifre bulunamadı.")
 
 
-def get_password(user: str, url: str) -> str:
+def find_password(user: str, url: str) -> str | None:
+    """Kullanıcıya hiçbir şey sormadan arar (arayüz bunu kullanır). Bulamazsa None."""
     env = os.environ.get("AIRFLOW_PASSWORD")
     if env:
         return env
     kr = _keyring()
-    if kr is not None:
-        try:
-            pw = kr.get_password(SERVICE, _account(user, url))
-        except Exception:
-            pw = None
-        if pw:
-            return pw
+    if kr is None:
+        return None
+    try:
+        return kr.get_password(SERVICE, _account(user, url)) or None
+    except Exception:
+        return None
+
+
+def get_password(user: str, url: str) -> str:
+    pw = find_password(user, url)
+    if pw:
+        return pw
+    kr = _keyring()
     if not sys.stdin.isatty():
         sys.exit("Airflow şifresi bulunamadı. Önce: python -m triage_agent sifre-kaydet")
     pw = getpass.getpass(f"{_account(user, url)} için Airflow şifresi (görünmez): ")

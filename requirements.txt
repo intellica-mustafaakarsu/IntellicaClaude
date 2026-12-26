@@ -3,3 +3,5 @@ openai>=1.40
 requests>=2.31
 pytest>=8
 keyring>=24
+streamlit>=1.69,<2
+pywin32; sys_platform == "win32"

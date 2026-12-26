@@ -2,7 +2,7 @@
 
 ## Proje
 Airflow'da hata alan task'ların logunu okuyup kök nedeni, kanıt satırlarını ve çözüm adımlarını
-üreten, sonucu Teams/Slack/markdown rapora yazan bir LLM agent'ı. Şirket içi AI eğitimi bitirme projesi.
+üreten, sonucu arayüzde, Outlook mailinde, Teams/Slack'te ya da markdown raporda gösteren bir LLM agent'ı. Şirket içi AI eğitimi bitirme projesi.
 Ortam: şirket içi DWH/raporlama projesinin Airflow sunucusu (Docker, Airflow 2.9); PostgreSQL ve Trino'ya yükleme yapan DAG'lar.
 Amaç, sınırlar ve başarı hedefi: `INTENT.md`. Plan ve durum: `PROGRESS.md`.
 
@@ -12,12 +12,19 @@ Amaç, sınırlar ve başarı hedefi: `INTENT.md`. Plan ve durum: `PROGRESS.md`.
 - `triage_agent/airflow_client.py`: Airflow 2 (/api/v1) ve 3 (/api/v2) REST istemcisi + `MockAirflowClient`
 - `triage_agent/memory.py`: SQLite olay hafızası, hata imzası (fingerprint)
 - `triage_agent/redact.py`: gizli bilgi maskeleme
+- `triage_agent/service.py`: CLI ve arayüzün ortak akışı (bağlantı, durum, toplu teşhis, otomatik izleme); soru sormaz, programı kapatmaz
+- `triage_agent/notify.py`, `mail.py`: bildirim kanalları; Outlook özet maili (klasik Outlook, pywin32)
+- `triage_agent/evaluation.py`, `eval/`: sentetik vakalar, beklenen cevaplar ve sonuçlar
+- `app.py`: Streamlit arayüzü (yalnızca localhost, bkz. `.streamlit/config.toml`)
 - `triage_agent/providers/`: anthropic, openai uyumlu, scripted (test)
 - `demo/scenarios/`: Airflow'suz demo için örnek loglar
 - `airflow_integration/`: on_failure_callback ve kasıtlı hata üreten demo DAG
 
 ## Komutlar
 - Test: `pytest -q` (API anahtarı gerektirmez, ScriptedProvider kullanır)
+- Arayüz: `streamlit run app.py`
+- Ölçüm: `python -m triage_agent eval` (yaklaşık 40 dk, Ollama gerekir); beklenen cevaplar sonuca göre değiştirilmez
+- Mail denemesi: `python -m triage_agent mail-test` (gerçek mail gönderir)
 - Demo: `python -m triage_agent demo --scenario hepsi`
 - Şifre kaydetme (bir kez): `python -m triage_agent sifre-kaydet`
 - Gerçek Airflow, istendiğinde: `son-hatalar --gun 7`, `triage --son`, `triage --sec N`

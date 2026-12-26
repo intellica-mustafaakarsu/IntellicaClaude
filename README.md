@@ -27,7 +27,8 @@ tarayıcıda açar. Demo modu örnek hatalarla gelir: **Hataları listele**, bir
 Bu ekran demo modunda gerçek yerel modelle alındı ve düzeltilmedi. Agent hatanın satırını doğru gösteriyor, ama 1. çözüm adımı
 yanlış: doğru kolon `cost_center_code`. Öneriler uygulanmadan önce kontrol edilmelidir.
 
-<!-- VIDEO -->
+**Video demo (77 sn):** [docs/demo.mp4](docs/demo.mp4). Demo modunun gerçek ekranlarından, Claude Code ve HyperFrames ile
+hazırlandı; modelin yaklaşık 8 dakikalık bekleme süresi kısaltıldı. Music: Sascha Ende, ende.app (CC BY 4.0).
 
 ---
 

@@ -2,7 +2,7 @@
 
 ## Durum (2026-12-27)
 
-**Teslim: 28 Aralık 2026.** Sıradaki iş: G.
+**Teslim: 28 Aralık 2026.** Kalan iş: deponun herkese açılması ve teslim formu.
 Her adım ayrı commit, öncesinde `pytest -q`.
 
 | | Adım | Durum |
@@ -13,7 +13,7 @@ Her adım ayrı commit, öncesinde `pytest -q`.
 | D | Eval seti (10 sentetik vaka) ve `python -m triage_agent eval` | tamam; iki tam ölçüm yapıldı, ikincisinde hedef tuttu |
 | E | Ortak hazırlık ve maskeleme düzeltmesi, Streamlit arayüzü (yalnızca localhost), sonra Outlook maili | tamam; gerçek Airflow bağlantısı ve gerçek mail denendi |
 | F | README: Context / Action / Control, tek komut, eval özeti | tamam |
-| G | Video (HyperFrames ya da brag) | |
+| G | Video (HyperFrames) | tamam: `docs/demo.mp4` |
 
 Süre yetmezse önce otomatik izleme, sonra Trace sekmesindeki ayrıntılar kısılır; A-D ve temel arayüz kısılmaz.
 
@@ -57,6 +57,7 @@ Süre yetmezse önce otomatik izleme, sonra Trace sekmesindeki ayrıntılar kıs
   arayüz "-", mail "Orta" gösteriyordu; raporların altında "None" yazısı vardı; uzun kategori adı kesiliyordu. Üçü de düzeltildi.
 - Aynı kayıtta model bellek hatasını (`calc_headcount`, SIGKILL) zaman aşımı sandı; gösterdiği log satırı doğruydu, yorumu yanlıştı.
 - README'deki ekranda model hatanın yerini doğru gösterdi ama çözümde yanlış kolonu önerdi. Ekran değiştirilmedi, README'de belirtildi.
+- Video HyperFrames ile demo ekranlarından üretildi: altyazı, müzik ve geçişler var, gerçek Airflow görüntüsü yok.
 - **Çözülmeyen:** son çalışmalar verildiği hâlde model geçici hatalarda "yeniden dene" demiyor.
 
 ## Açık işler ve bilinen sınırlar
